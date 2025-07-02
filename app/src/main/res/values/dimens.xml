@@ -20,4 +20,8 @@
     <dimen name="icon_size_medium">24dp</dimen>
 
 
+
+    <!-- verify email -->
+    <dimen name="otp_box_size">56dp</dimen>
+
 </resources>

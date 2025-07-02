@@ -58,5 +58,11 @@
         <string name="email_hint_register">visal@gmail.com</string> <string name="sri_lanka_flag_description">Sri Lanka flag</string>
 
 
+    <!-- verify email -->
+
+    <string name="otp_verification_title">OTP Verification</string>
+    <string name="otp_description">Enter the verification code we just sent on your Email Address.</string>
+    <string name="verify_button_text">Verify</string>
+    <string name="resend_otp_timer">Resend OTP in 23s</string> <string name="resend_otp_action">Resend OTP</string>
 
 </resources>
