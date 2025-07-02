@@ -25,4 +25,14 @@
     <string name="dropdown_arrow_description">Dropdown arrow</string>
     <string name="date_start_label">09 Jan</string>
     <string name="date_end_label">09 Feb</string>
+
+        <!--forgot password -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_description">Enter your new password twice below to reset a new password</string>
+    <string name="enter_new_password_label">Enter new password</string>
+    <string name="new_password_hint">152@##Pass</string>
+    <string name="re_enter_new_password_label">Re-enter new password</string>
+    <string name="re_enter_password_hint">............</string>
+    <string name="reset_password_button_text_action">Reset Password</string>
+
 </resources>
