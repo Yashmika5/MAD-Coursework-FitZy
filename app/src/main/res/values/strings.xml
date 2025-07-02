@@ -35,4 +35,28 @@
     <string name="re_enter_password_hint">............</string>
     <string name="reset_password_button_text_action">Reset Password</string>
 
+
+
+
+    <!--register -->
+
+
+        <string name="create_account_title">Create an account</string>
+        <string name="name_label">Name</string>
+        <string name="name_hint">Visal Lochana</string>
+        <string name="phone_number_label">Phone number</string>
+        <string name="phone_number_hint">Phone number</string>
+        <string name="password_label">Password</string>
+        <string name="password_hint">............</string>
+        <string name="confirm_password_label">Confirm Password</string>
+        <string name="confirm_password_hint">............</string>
+        <string name="by_continuing_text">By continuing, you agree to our <font color="#4285F4">terms of service.</font></string>
+        <string name="sign_up_button_text">Sign up</string>
+        <string name="or_separator">or</string>
+        <string name="continue_with_google_button_text">Continue with Google</string>
+        <string name="already_have_account_link">Already have an account? <font color="#4285F4">Sign in here</font></string>
+        <string name="email_hint_register">visal@gmail.com</string> <string name="sri_lanka_flag_description">Sri Lanka flag</string>
+
+
+
 </resources>
