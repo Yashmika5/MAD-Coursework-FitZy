@@ -12,7 +12,7 @@
         android:id="@+id/iv_mood_emoji"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:src="@drawable/emoji_happy" <!-- Placeholder PNG -->
+        android:src="@drawable/emoji_happy"
     android:contentDescription="Mood Emoji"
     android:layout_marginBottom="4dp" />
 
