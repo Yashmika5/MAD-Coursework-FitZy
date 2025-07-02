@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-</menu> <!-- -->
+    <item
+        android:id="@+id/navigation_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+
+    <item
+        android:id="@+id/navigation_target"
+        android:icon="@drawable/ic_goal"
+        android:title="Target" />
+
+    <item
+        android:id="@+id/navigation_fab_placeholder"
+        android:title=""
+        android:enabled="false"
+        android:visible="false" /> <item
+    android:id="@+id/navigation_brain"
+    android:icon="@drawable/ic_brain"
+    android:title="Brain" />
+
+    <item android:id="@+id/navigation_heart"
+    android:icon="@drawable/ic_heart"
+    android:title="Heart" />
+
+</menu>

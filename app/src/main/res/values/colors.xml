@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Primary Colors -->
+    <color name="primary_blue">#1976D2</color>
+    <color name="primary_green">#4CAF50</color>
+    <color name="primary_red">#F44336</color>
+    <color name="primary_orange">#FF9800</color>
+    <color name="primary_purple">#9C27B0</color>
 
-        <color name="bottom_nav_selected_icon_color">#1976D2</color> <color name="bottom_nav_unselected_icon_color">#9E9E9E</color> <color name="bottom_nav_selected_text_color">#1976D2</color>
-        <color name="bottom_nav_unselected_text_color">#9E9E9E</color>
+    <!-- Text Colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_white">#FFFFFF</color>
+
+    <!-- Backgrounds -->
+    <color name="background_color">#F5F5F5</color> <!-- Light grey background for the screen -->
+    <color name="card_background">#FFFFFF</color>
+
+    <!-- Bottom Nav Colors -->
+    <color name="bottom_nav_selected_icon_color">@color/primary_blue</color>
+    <color name="bottom_nav_unselected_icon_color">#9E9E9E</color>
+    <color name="bottom_nav_selected_text_color">@color/primary_blue</color>
+    <color name="bottom_nav_unselected_text_color">#9E9E9E</color>
+
+    <!-- Other UI Colors -->
+    <color name="light_gray_circle">#E0E0E0</color> <!-- For wellness item background circle -->
+    <color name="badge_red">#F44336</color>
 </resources>
