@@ -1,3 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MAD Coursework(WELLNEST)</string>
+    <string name="app_name">MyStepTrackerApp</string>
+    <string name="back_button_description">Back</string>
+    <string name="step_tracker_title">Step Tracker</string>
+    <string name="steps_goal_text">of 10,000</string>
+    <string name="daily_goal_percentage_text">84% of Daily Goal</string>
+    <string name="steps_to_go_text">1,568 steps to go!</string>
+    <string name="pause_button_text">Pause</string>
+    <string name="reset_button_text">Reset</string>
+    <string name="calories_icon_description">Calories icon</string>
+    <string name="calories_label">Calories</string>
+    <string name="distance_icon_description">Distance icon</string>
+    <string name="km_label">km</string>
+    <string name="active_minutes_icon_description">Active minutes icon</string>
+    <string name="active_min_label">Active min</string>
+    <string name="calendar_icon_description">Calendar icon</string>
+    <string name="monthly_label">Monthly</string>
+    <string name="dropdown_arrow_description">Dropdown arrow</string>
+    <string name="date_start_label">09 Jan</string>
+    <string name="date_end_label">09 Feb</string>
 </resources>
