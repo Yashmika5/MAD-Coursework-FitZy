@@ -2,4 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+        <color name="bottom_nav_selected_icon_color">#1976D2</color> <color name="bottom_nav_unselected_icon_color">#9E9E9E</color> <color name="bottom_nav_selected_text_color">#1976D2</color>
+        <color name="bottom_nav_unselected_text_color">#9E9E9E</color>
 </resources>
