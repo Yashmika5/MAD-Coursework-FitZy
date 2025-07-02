@@ -304,17 +304,6 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/margin_small">
 
-            <ImageView
-                android:id="@+id/calendar_icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_calendar"
-                app:tint="@color/text_color_secondary"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                android:contentDescription="@string/calendar_icon_description" />
-
             <TextView
                 android:id="@+id/monthly_dropdown_text"
                 android:layout_width="wrap_content"
