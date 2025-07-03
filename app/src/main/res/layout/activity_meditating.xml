@@ -10,34 +10,29 @@
         android:id="@+id/toolbar_meditating"
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
-        android:layout_marginTop="60dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
             android:id="@+id/back_button_meditating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/back_button_desc"
-            android:padding="16dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:srcCompat="@drawable/ic_arrow_back"  app:tint="@color/black"             android:padding="16dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_arrow_back"
-            app:tint="@color/black" />
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:contentDescription="@string/back_button_desc" />
 
         <ImageView
             android:id="@+id/volume_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/volume_icon_desc"
-            android:padding="16dp"
-            app:srcCompat="@drawable/ic_volume"
-            app:tint="@color/black"
-            tools:layout_editor_absoluteX="336dp" />
-
+            app:srcCompat="@drawable/ic_volume"  app:tint="@color/black"             android:padding="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:contentDescription="@string/volume_icon_desc" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ImageView

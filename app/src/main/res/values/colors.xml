@@ -29,4 +29,8 @@
     <color name="bottom_nav_selected">#6A9EE3</color>
     <color name="bottom_nav_unselected">#AAAAAA</color>
 
+
+
+
+    <color name="app_primary_green">#4CAF50</color>
 </resources>
