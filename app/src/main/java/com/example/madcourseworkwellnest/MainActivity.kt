@@ -10,11 +10,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // Call this before setContentView9885
-        setContentView(R.layout.activity_steptracker) // Make sure this points to your layout file (which should have the Step Tracker UI)
+        setContentView(R.layout.activity_trackers) // Make sure this points to your layout file (which should have the Step Tracker UI)
 
         // This listener applies padding to your main view to avoid content being obscured
         // by system bars (like the notification bar and navigation bar).
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.steptracker)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trackers)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets // Return the insets so they can be consumed further
