@@ -35,28 +35,28 @@
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:src="@drawable/emoji_happy"
+                android:src="@drawable/happy_emoji"
             android:layout_marginEnd="25dp"
             android:contentDescription="Happy Emoji" />
 
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:src="@drawable/emoji_neutral"
+                android:src="@drawable/neutral_emoji"
             android:layout_marginEnd="25dp"
             android:contentDescription="Neutral Emoji" />
 
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:src="@drawable/emoji_sad"
+                android:src="@drawable/sad_emoji"
             android:layout_marginEnd="25dp"
             android:contentDescription="Sad Emoji" />
 
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:src="@drawable/emoji_angry"
+                android:src="@drawable/angry_emoji"
             android:contentDescription="Angry Emoji" />
         </LinearLayout>
 
@@ -71,7 +71,7 @@
             android:paddingVertical="12dp"
             android:textSize="16sp"
             android:textAllCaps="false"
-            android:drawableStart="@drawable/ic_new_entry"
+            android:drawableStart="@drawable/new_entry_ic"
         android:drawableTint="@android:color/white"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
@@ -94,7 +94,7 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_more_vert"
+                android:src="@drawable/menu"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:contentDescription="More Options" />

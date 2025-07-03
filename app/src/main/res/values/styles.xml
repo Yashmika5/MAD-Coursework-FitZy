@@ -27,10 +27,8 @@
     <!-- Bottom Nav Active Indicator Style (optional, for subtle highlight) -->
     <style name="BottomNavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:width">48dp</item>
-        <item name="android:height">48dp</item>
-        <item name="android:color">#D0E0F0</item> <!-- A lighter blue for the indicator -->
-        <item name="android:radius">24dp</item>
-        <item name="marginHorizontal">12dp</item>
+        <item name="android:height">40dp</item> <item name="android:color">#D0E0F0</item>
+        <item name="android:radius">20dp</item> <item name="marginHorizontal">12dp</item>
     </style>
 
 </resources>

@@ -74,7 +74,7 @@
                 android:id="@+id/iv_profile_pic"
                 android:layout_width="60dp"
                 android:layout_height="60dp"
-                android:src="@drawable/img_profile_pic"
+                android:src="@drawable/avatar"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
                 android:layout_marginEnd="12dp" />
