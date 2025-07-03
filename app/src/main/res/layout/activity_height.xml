@@ -33,13 +33,13 @@
         <View
             android:layout_width="40dp"
             android:layout_height="6dp"
-            android:background="@drawable/progress_indicator_active"
+            android:background="@drawable/progress_indicator_activep"
             android:layout_marginEnd="8dp"/>
 
         <View
             android:layout_width="40dp"
             android:layout_height="6dp"
-            android:background="@drawable/progress_indicator_inactive"
+            android:background="@drawable/progress_indicator_inactivepp"
             android:layout_marginEnd="8dp"/>
 
         />
