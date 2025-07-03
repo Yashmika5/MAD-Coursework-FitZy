@@ -63,25 +63,25 @@
         <View
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:background="@drawable/dot_active"
+            android:background="@drawable/dot_activep"
             android:layout_marginEnd="8dp"/>
 
         <View
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:background="@drawable/dot_inactive"
+            android:background="@drawable/dot_inactivepp"
             android:layout_marginEnd="8dp"/>
 
         <View
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:background="@drawable/dot_inactive"
+            android:background="@drawable/dot_inactivepp"
             android:layout_marginEnd="8dp"/>
 
         <View
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:background="@drawable/dot_inactive"/>
+            android:background="@drawable/dot_inactivepp"/>
 
     </LinearLayout>
 
