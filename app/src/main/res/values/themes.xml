@@ -8,6 +8,14 @@
     <style name="Theme.MADCourseworkWELLNEST" parent="Base.Theme.MADCourseworkWELLNEST" />
 
 
+    <style name="Theme.MadCourseworkWellNest" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        ...
+    </style>
+
+
+    <style name="ThemeOverlay.App.BottomSheetDialog" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+    </style>
+
 
 
 </resources>

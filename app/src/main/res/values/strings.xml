@@ -18,6 +18,19 @@
     <string name="leave_session_desc">Leave meditation session</string>
 
 
+
+
     <string name="new_beginning">New beginning!</string> <string name="great_job">Great job!</string>
     <string name="start_again">Start Again</string>
+
+
+
+
+
+    <string name="exit_session_title">Exit session?</string>
+    <string name="continue_meditating_text">Continue meditating to get your daily streaks</string>
+    <string name="flame_icon_desc">Flame icon representing streak</string>
+    <string name="quit_button">Quit</string>
+    <string name="cancel_button">Cancel</string>
+
 </resources>
