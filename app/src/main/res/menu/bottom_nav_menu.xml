@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/navigation_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+
+    <item
+        android:id="@+id/navigation_insights"
+        android:icon="@drawable/ic_insights"
+        android:title="Insights" />
+
+    <item
+        android:id="@+id/navigation_placeholder"
+        android:title=""
+        android:enabled="false" />
+
+    <item
+        android:id="@+id/navigation_globe"
+        android:icon="@drawable/ic_globe"
+        android:title="Globe" />
+
+    <item
+        android:id="@+id/navigation_favorites"
+        android:icon="@drawable/ic_favorite"
+        android:title="Favorites" />
+</menu>

@@ -1,3 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MAD Coursework(WELLNEST)</string>
+    <string name="app_name">MeditationApp</string>
+    <string name="back_button_desc">Back button</string>
+    <string name="sessions_icon_desc">Sessions icon</string>
+    <string name="streaks_icon_desc">Streaks icon</string>
+    <string name="notification_icon_desc">Notification icon</string>
+    <string name="meditation_illustration_desc">Meditation illustration of a person meditating</string>
+    <string name="fab_desc">Floating action button for community</string>
 </resources>
