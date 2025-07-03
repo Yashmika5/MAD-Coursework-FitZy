@@ -10,8 +10,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_height)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.height1)) { v, insets ->
+        setContentView(R.layout.activity_done_signup)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.donesignup)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
