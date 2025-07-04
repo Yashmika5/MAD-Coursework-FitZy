@@ -25,4 +25,15 @@
     <!-- Other UI Colors -->
     <color name="light_gray_circle">#E0E0E0</color> <!-- For wellness item background circle -->
     <color name="badge_red">#F44336</color>
+
+
+    <color name="sleep_purple">#AA00FF</color>
+    <color name="workout_orange">#FF9800</color>
+    <color name="meditation_dark_blue">#3F51B5</color>
+
+    <color name="icon_bg_steps">#F2F8F4</color>
+    <color name="icon_bg_water">#E3F2FD</color>
+    <color name="icon_bg_sleep">#F3E5F5</color>
+    <color name="icon_bg_workout">#FFF3E0</color>
+    <color name="icon_bg_meditation">#E8EAF6</color>
 </resources>
