@@ -33,6 +33,10 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
+    buildFeatures {
+        viewBinding = true // Recommended for easier view access, though we'll use findViewById for this guide
+    }
 }
 
 dependencies {
