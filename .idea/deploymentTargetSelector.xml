@@ -4,7 +4,11 @@
     <selectionStates>
       <SelectionState runConfigName="MAD_Coursework(WELLNEST).app">
         <option name="selectionMode" value="DROPDOWN" />
+ feature/HomeScreen
         <DropdownSelection timestamp="2025-07-08T15:24:43.598555700Z">
+=======
+        <DropdownSelection timestamp="2025-07-08T08:46:02.776797900Z">
+develop2
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCX720KBJB" />
