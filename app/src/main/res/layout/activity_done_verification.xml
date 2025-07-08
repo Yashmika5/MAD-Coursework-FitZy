@@ -6,32 +6,37 @@
     android:layout_height="match_parent"
     android:id="@+id/doneverify"
     android:background="@android:color/white"
-    tools:context=".MainActivity"> <ImageView
-    android:id="@+id/backButton"
-
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="16dp"
-    android:layout_marginTop="16dp"
-    android:background="?attr/selectableItemBackgroundBorderless"
-    android:clickable="true"
-    android:focusable="true"
-    android:padding="8dp"
-    android:src="@drawable/ic_arrow_back"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    app:tint="@android:color/darker_gray" />
+    tools:context=".MainActivity">
 
     <ImageView
-        android:id="@+id/verifiedIcon"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="8dp"
+        android:src="@drawable/ic_arrow_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="ContentDescription" />
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/lottieVerifiedAnimation"
+        android:layout_width="180dp"
+        android:layout_height="180dp"
         android:layout_marginTop="80dp"
-        android:src="@drawable/ic_check_circle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/backButton"
-        app:tint="#00BFA5" /> <TextView
+        app:lottie_fileName="verfied-animation.json"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="false"
+        tools:ignore="ContentDescription" />
+
+    <TextView
         android:id="@+id/titleVerified"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -42,22 +47,20 @@
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/verifiedIcon" />
-
-    <TextView
-        android:id="@+id/descriptionText"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="32dp"
-        android:gravity="center"
-        android:text="Your account has been successfully verified!\nWe're thrilled to have you in the Wellnest\ncommunity, you can now log in and enjoy the\nfull experience"
-        android:textColor="@android:color/darker_gray"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/titleVerified" />
+        app:layout_constraintTop_toBottomOf="@id/lottieVerifiedAnimation" /> <TextView
+    android:id="@+id/descriptionText"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="32dp"
+    android:layout_marginTop="16dp"
+    android:layout_marginEnd="32dp"
+    android:gravity="center"
+    android:text="Your account has been successfully verified!\nWe're thrilled to have you in the FitZy\ncommunity"
+    android:textColor="@android:color/darker_gray"
+    android:textSize="16sp"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/titleVerified" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/nextButton"
