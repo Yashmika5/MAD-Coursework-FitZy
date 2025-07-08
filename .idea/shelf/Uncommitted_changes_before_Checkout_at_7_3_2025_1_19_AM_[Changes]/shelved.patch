@@ -1,0 +1,17 @@
+Index: app/src/main/res/layout/item_mood_history.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<LinearLayout\r\n    xmlns:android=\"http://schemas.android.com/apk/res/android\"\r\n    android:layout_width=\"wrap_content\"\r\n    android:layout_height=\"wrap_content\"\r\n    android:orientation=\"vertical\"\r\n    android:gravity=\"center_horizontal\"\r\n    android:padding=\"8dp\"\r\n    android:layout_marginEnd=\"8dp\">\r\n\r\n    <ImageView\r\n        android:id=\"@+id/iv_mood_emoji\"\r\n        android:layout_width=\"40dp\"\r\n        android:layout_height=\"40dp\"\r\n        android:src=\"@drawable/emoji_happy\" <!-- Placeholder PNG -->\r\n    android:contentDescription=\"Mood Emoji\"\r\n    android:layout_marginBottom=\"4dp\" />\r\n\r\n    <TextView\r\n        android:id=\"@+id/tv_mood_day\"\r\n        android:layout_width=\"wrap_content\"\r\n        android:layout_height=\"wrap_content\"\r\n        android:text=\"Mon\"\r\n        android:textColor=\"@color/text_secondary\"\r\n        android:textSize=\"12sp\" />\r\n</LinearLayout>
+===================================================================
+diff --git a/app/src/main/res/layout/item_mood_history.xml b/app/src/main/res/layout/item_mood_history.xml
+--- a/app/src/main/res/layout/item_mood_history.xml	(revision e2d49e57e55028b021ab3b6ff04ad8cadacaf54d)
++++ b/app/src/main/res/layout/item_mood_history.xml	(date 1751485786086)
+@@ -12,7 +12,7 @@
+         android:id="@+id/iv_mood_emoji"
+         android:layout_width="40dp"
+         android:layout_height="40dp"
+-        android:src="@drawable/emoji_happy" <!-- Placeholder PNG -->
++        android:src="@drawable/emoji_happy"
+     android:contentDescription="Mood Emoji"
+     android:layout_marginBottom="4dp" />
+ 

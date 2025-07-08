@@ -33,15 +33,23 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
+    buildFeatures {
+        viewBinding = true // Recommended for easier view access, though we'll use findViewById for this guide
+    }
 }
 
 dependencies {
+feature/HomeScreen
+=======
     implementation ("com.airbnb.android:lottie:6.4.0")
+ develop2
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation("com.mikhaellopez:circularprogressbar:3.1.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
