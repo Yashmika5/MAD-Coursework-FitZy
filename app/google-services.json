@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "131688810017",
+    "project_id": "fitzymad-51a20",
+    "storage_bucket": "fitzymad-51a20.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131688810017:android:138a7dcf0193b527e4c560",
+        "android_client_info": {
+          "package_name": "com.example.madcourseworkwellnest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD58GajjNQvsIH2dgnM0XoCrI4_qreMsuY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
