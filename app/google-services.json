@@ -12,7 +12,20 @@
           "package_name": "com.example.madcourseworkwellnest"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "131688810017-h6qjablj51sfu6670sfe0ii0i77quqn7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.madcourseworkwellnest",
+            "certificate_hash": "5684ebb117eed357fef3424e9cf80e752647a9d9"
+          }
+        },
+        {
+          "client_id": "131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD58GajjNQvsIH2dgnM0XoCrI4_qreMsuY"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

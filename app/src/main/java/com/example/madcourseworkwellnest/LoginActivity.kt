@@ -10,9 +10,6 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // Here you can start other activities if needed
-        // For example, if you want to navigate to another activity:
-        // val intent = Intent(this, AnotherActivity::class.java)
-        // startActivity(intent)
+
     }
 }
