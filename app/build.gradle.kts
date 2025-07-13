@@ -42,6 +42,8 @@ android {
 
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.1.0")) // Adjust BOM version if needed
+    implementation("com.google.firebase:firebase-dynamic-links")
+
     implementation("androidx.activity:activity-ktx:1.6.0")
     implementation ("androidx.activity:activity:1.6.0")
     implementation("com.google.firebase:firebase-auth-ktx")

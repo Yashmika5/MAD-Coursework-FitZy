@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".MyApp"
         android:allowBackup="true"
@@ -31,11 +33,34 @@
             android:name=".RegisterActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+        <activity
+            android:name=".HeightWeightActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".PendingVerificationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+        <activity
+            android:name=".VerifiedActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
         <activity
             android:name=".LoggedInTest"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity android:name=".ResetPasswordActivity"
+            android:exported="true"
+            android:launchMode="singleTask"> <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:host="madcourseworkwellnest.page.link" android:scheme="https" />
+        </intent-filter>
+        </activity>
     </application>
 
 </manifest>

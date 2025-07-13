@@ -27,7 +27,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.FirebaseApp // Keep this if you have explicit FirebaseApp.initializeApp, though usually done automatically
+import com.google.firebase.Timestamp
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -64,18 +64,13 @@ class RegisterActivity : AppCompatActivity() {
         db = FirebaseFirestore.getInstance()
 
         // --- Google Sign-In Configuration ---
-        // Configure Google Sign In to request the user's ID and basic profile.
-        // DEFAULT_WEB_CLIENT_ID is crucial for Firebase authentication.
-        // You get this from your google-services.json file, under client[0].oauth_client[0].client_id of type 3 (web).
-        // It's usually found automatically by the google-services plugin, but sometimes explicit is needed.
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(getString(R.string.default_web_client_id)) // Important for Firebase Auth
+            .requestIdToken(getString(R.string.default_web_client_id))
             .requestEmail()
             .build()
 
         googleSignInClient = GoogleSignIn.getClient(this, gso)
 
-        // Initialize ActivityResultLauncher for Google Sign-In
         googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
@@ -91,13 +86,13 @@ class RegisterActivity : AppCompatActivity() {
                 Log.d(TAG, "Google Sign-In cancelled or failed with result code: ${result.resultCode}")
                 Toast.makeText(this, "Google Sign-In cancelled.", Toast.LENGTH_SHORT).show()
             }
-            signUpButton.isEnabled = true // Re-enable if disabled before launching Google SignIn
-            googleSignUpButton.isEnabled = true // Re-enable Google button too
+            signUpButton.isEnabled = true
+            googleSignUpButton.isEnabled = true
         }
         // --- End Google Sign-In Configuration ---
 
 
-        // UI element initializations
+        // UI element initializations (match your activity_register.xml IDs)
         screenTitle = findViewById(R.id.screen_title)
         backArrowButton = findViewById(R.id.back_arrow_button)
 
@@ -122,7 +117,7 @@ class RegisterActivity : AppCompatActivity() {
 
         googleSignUpButton.setOnClickListener {
             Log.d(TAG, "Google Sign-Up button clicked.")
-            signUpButton.isEnabled = false // Optional: Disable other buttons during Google Sign-in
+            signUpButton.isEnabled = false
             googleSignUpButton.isEnabled = false
             signInWithGoogle() // Initiate Google Sign-In flow
         }
@@ -132,7 +127,6 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun handleSignUp() {
-        // ... (existing email/password validation and Firebase registration logic)
         val name = nameEditText.text.toString().trim()
         val email = emailEditText.text.toString().trim()
         val phoneNumber = phoneNumberEditText.text.toString().trim()
@@ -167,14 +161,12 @@ class RegisterActivity : AppCompatActivity() {
             Log.d(TAG, "Validation: Phone number is empty")
             return
         }
-        // Basic phone number length check for Sri Lankan numbers (adjust as needed for international support)
-        if (phoneNumber.length < 9 || phoneNumber.length > 10) { // Assuming local format like 771234567 or 0771234567
+        if (phoneNumber.length < 9 || phoneNumber.length > 10) {
             phoneNumberEditText.error = "Enter a valid 9 or 10 digit phone number (e.g., 771234567)"
             phoneNumberEditText.requestFocus()
             Log.d(TAG, "Validation: Invalid phone number length for $phoneNumber")
             return
         }
-        // You might want to add a regex for phone numbers for more robust validation
 
         if (password.isEmpty()) {
             passwordEditText.error = "Password is required"
@@ -189,7 +181,6 @@ class RegisterActivity : AppCompatActivity() {
             Log.d(TAG, "Validation: Password too short")
             return
         }
-        // Add more password complexity rules if needed (e.g., regex for uppercase, lowercase, digit, special character)
 
         if (confirmPassword.isEmpty()) {
             confirmPasswordEditText.error = "Confirm password is required"
@@ -206,30 +197,48 @@ class RegisterActivity : AppCompatActivity() {
         }
 
         // --- Firebase Registration ---
-        // Disable sign-up button to prevent multiple clicks while registration is in progress
         signUpButton.isEnabled = false
-        googleSignUpButton.isEnabled = false // Disable Google sign-up too
+        googleSignUpButton.isEnabled = false
         Log.d(TAG, "Attempting Firebase email/password registration for email: $email")
 
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener(this) { task ->
-                signUpButton.isEnabled = true // Re-enable button
-                googleSignUpButton.isEnabled = true // Re-enable Google sign-up too
+                signUpButton.isEnabled = true
+                googleSignUpButton.isEnabled = true
                 if (task.isSuccessful) {
-                    // Sign up success, update UI with the signed-in user's information
                     val user = auth.currentUser
                     Log.d(TAG, "Firebase email/password registration successful for user ID: ${user?.uid}")
-                    Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show()
 
-                    // Optional: Save additional user data to Firestore
-                    saveUserDataToFirestore(user, name, email, phoneNumber)
+                    // Send email verification
+                    user?.sendEmailVerification()
+                        ?.addOnCompleteListener { emailTask ->
+                            if (emailTask.isSuccessful) {
+                                Log.d(TAG, "Verification email sent to ${user.email}")
+                                Toast.makeText(this, "Registration successful! Verification email sent.", Toast.LENGTH_LONG).show()
 
-                    // Navigate to LoginActivity or directly to your main app activity
-                    val intent = Intent(this, LoginActivity::class.java)
-                    startActivity(intent)
-                    finish() // Prevent navigating back to RegisterActivity
+                                // Save initial user data to Firestore
+                                saveUserDataToFirestore(user, name, email, phoneNumber)
+
+                                // Navigate to PendingVerificationActivity
+                                val intent = Intent(this, PendingVerificationActivity::class.java)
+                                // Pass the email to display on the pending verification screen
+                                intent.putExtra("USER_EMAIL", user.email)
+                                startActivity(intent)
+                                finish() // Finish RegisterActivity
+                            } else {
+                                Log.e(TAG, "Failed to send verification email: ${emailTask.exception?.message}", emailTask.exception)
+                                Toast.makeText(this, "Registration successful, but failed to send verification email.", Toast.LENGTH_LONG).show()
+                                // Even if email sending fails, the user is created.
+                                // Consider what action to take here: still go to pending verification, or a different flow.
+                                // For now, we'll still go to PendingVerificationActivity as the user needs to verify.
+                                saveUserDataToFirestore(user, name, email, phoneNumber)
+                                val intent = Intent(this, PendingVerificationActivity::class.java)
+                                intent.putExtra("USER_EMAIL", user.email)
+                                startActivity(intent)
+                                finish()
+                            }
+                        }
                 } else {
-                    // If sign in fails, display a message to the user.
                     val errorMessage = when (task.exception) {
                         is FirebaseAuthUserCollisionException -> {
                             Log.w(TAG, "Registration failed: Email already in use for $email")
@@ -246,8 +255,10 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun signInWithGoogle() {
-        val signInIntent = googleSignInClient.signInIntent
-        googleSignInLauncher.launch(signInIntent)
+        googleSignInClient.signOut().addOnCompleteListener(this) {
+            val signInIntent = googleSignInClient.signInIntent
+            googleSignInLauncher.launch(signInIntent)
+        }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
@@ -256,28 +267,25 @@ class RegisterActivity : AppCompatActivity() {
         auth.signInWithCredential(credential)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
-                    // Sign in success, update UI with the signed-in user's information
                     val user = auth.currentUser
                     Log.d(TAG, "Firebase Google Auth successful. User ID: ${user?.uid}")
                     Toast.makeText(this, "Google Sign-In successful!", Toast.LENGTH_SHORT).show()
 
-                    // Optional: Save additional user data to Firestore
-                    // For Google Sign-In, `name` and `email` can often be retrieved from the GoogleSignInAccount
                     val googleAccount = GoogleSignIn.getLastSignedInAccount(this)
                     val userName = googleAccount?.displayName ?: ""
                     val userEmail = googleAccount?.email ?: ""
-                    // Phone number is not typically provided by Google Sign-In, so you might prompt for it later
-                    // or leave it empty/default if it's not a required field for Google users initially.
-                    val userPhoneNumber = "" // Or prompt user to enter it later
+                    val userPhoneNumber = "" // Not typically provided by Google Sign-In
 
+                    // Save initial user data to Firestore
                     saveUserDataToFirestore(user, userName, userEmail, userPhoneNumber)
 
-                    // Navigate to LoginActivity or directly to your main app activity
-                    val intent = Intent(this, LoginActivity::class.java)
+                    // Navigate directly to HeightWeightActivity after successful Google Sign-In
+                    // as Google accounts are already email verified.
+                    val intent = Intent(this, HeightWeightActivity::class.java)
+                    intent.putExtra("USER_ID", user?.uid)
                     startActivity(intent)
-                    finish() // Prevent navigating back to RegisterActivity
+                    finish()
                 } else {
-                    // If sign in fails, display a message to the user.
                     val errorMessage = when (task.exception) {
                         is FirebaseAuthUserCollisionException -> {
                             Log.w(TAG, "Google Auth failed: Account already exists with a different credential. Error: ${task.exception?.message}")
@@ -290,31 +298,31 @@ class RegisterActivity : AppCompatActivity() {
                     }
                     Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
                 }
-                signUpButton.isEnabled = true // Re-enable buttons on completion
+                signUpButton.isEnabled = true
                 googleSignUpButton.isEnabled = true
             }
     }
 
-    // Helper function to save user data to Firestore
     private fun saveUserDataToFirestore(user: com.google.firebase.auth.FirebaseUser?, name: String, email: String, phoneNumber: String) {
         user?.let {
             val userMap = hashMapOf(
                 "name" to name,
                 "email" to email,
                 "phoneNumber" to phoneNumber,
-                "uid" to it.uid
+                "uid" to it.uid,
+                "registrationDate" to Timestamp.now(),
+                "isEmailVerified" to it.isEmailVerified // Store verification status
             )
-            Log.d(TAG, "Attempting to save user data to Firestore for user ID: ${it.uid}")
+            Log.d(TAG, "Attempting to save initial user data to Firestore for user ID: ${it.uid}")
 
             db.collection("users").document(it.uid)
                 .set(userMap)
                 .addOnSuccessListener {
-                    Log.d(TAG, "User data successfully saved to Firestore.")
-                    Toast.makeText(this, "User data saved to Firestore.", Toast.LENGTH_SHORT).show()
+                    Log.d(TAG, "Initial user data successfully saved to Firestore.")
                 }
                 .addOnFailureListener { e ->
-                    Log.e(TAG, "Error saving user data to Firestore: ${e.message}", e)
-                    Toast.makeText(this, "Error saving user data: ${e.message}", Toast.LENGTH_LONG).show()
+                    Log.e(TAG, "Error saving initial user data to Firestore: ${e.message}", e)
+                    Toast.makeText(this, "Error saving initial user data: ${e.message}", Toast.LENGTH_LONG).show()
                 }
         }
     }

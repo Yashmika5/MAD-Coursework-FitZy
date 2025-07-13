@@ -10,7 +10,7 @@ import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.util.Log
 import android.view.View
-import android.widget.CheckBox // Added for Remember Me checkbox
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
@@ -33,15 +33,15 @@ import com.google.firebase.auth.GoogleAuthProvider
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var screenTitle: TextView
-    private lateinit var backArrowButton: ImageButton
+    private lateinit var backArrowButton: ImageButton // Note: backArrowButton might not be present in activity_login.xml if it's not using a top bar include. If it causes an issue, you might need to remove this line or add a back arrow to your login layout.
 
     private lateinit var emailEditText: EditText
     private lateinit var passwordEditText: EditText
     private lateinit var forgotPasswordText: TextView
-    private lateinit var rememberMeCheckbox: CheckBox // UI element for "Remember Me"
+    private lateinit var rememberMeCheckbox: CheckBox
     private lateinit var loginButton: MaterialButton
     private lateinit var googleLoginButton: MaterialButton
-    private lateinit var signUpLinkText: TextView // Link to RegisterActivity
+    private lateinit var signUpLinkText: TextView
 
     // Firebase instances
     private lateinit var auth: FirebaseAuth
@@ -65,7 +65,7 @@ class LoginActivity : AppCompatActivity() {
         // Initialize Session Manager
         sessionManager = SessionManager(applicationContext)
 
-        // --- Google Sign-In Configuration (Same as RegisterActivity) ---
+        // --- Google Sign-In Configuration ---
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(getString(R.string.default_web_client_id))
             .requestEmail()
@@ -95,8 +95,6 @@ class LoginActivity : AppCompatActivity() {
 
         // UI element initializations (match your activity_login.xml IDs)
         screenTitle = findViewById(R.id.tv_login_title) // "Login" title
-        //backArrowButton = findViewById(R.id.back_arrow_button) // If you have one, otherwise remove
-
         emailEditText = findViewById(R.id.et_email)
         passwordEditText = findViewById(R.id.et_password)
         forgotPasswordText = findViewById(R.id.tv_forgot_password)
@@ -120,13 +118,30 @@ class LoginActivity : AppCompatActivity() {
             signInWithGoogle() // Initiate Google Sign-In flow
         }
 
+        // --- FORGOT PASSWORD FUNCTIONALITY (SIMPLIFIED TO A TOAST) ---
         forgotPasswordText.setOnClickListener {
-            Toast.makeText(this, "Forgot Password clicked!", Toast.LENGTH_SHORT).show()
-            // TODO: Implement Forgot Password functionality (e.g., navigate to a reset password screen)
+            // Simply show a Toast message instead of interacting with Firebase for password reset
+            Toast.makeText(this, "Please contact support to reset your password.", Toast.LENGTH_LONG).show()
+            Log.d(TAG, "Forgot password link clicked. Showing toast.")
         }
+        // --- END FORGOT PASSWORD FUNCTIONALITY ---
 
         setupSignUpLink()
     }
+
+    // --- The sendPasswordResetEmail helper function is no longer needed if not interacting with Firebase for reset ---
+    // private fun sendPasswordResetEmail(email: String) {
+    //     auth.sendPasswordResetEmail(email)
+    //         .addOnCompleteListener(this) { task ->
+    //             if (task.isSuccessful) {
+    //                 Toast.makeText(this, "Password reset email sent! Please check your inbox.", Toast.LENGTH_LONG).show()
+    //                 Log.d(TAG, "Password reset email successfully sent to: $email")
+    //             } else {
+    //                 Log.e(TAG, "Failed to send reset email: ${task.exception?.message}", task.exception)
+    //                 Toast.makeText(this, "Failed to send reset email. Please try again later.", Toast.LENGTH_SHORT).show()
+    //             }
+    //         }
+    // }
 
     // --- Login Session Handling ---
     private fun checkLoginStatusAndNavigate() {
@@ -137,24 +152,17 @@ class LoginActivity : AppCompatActivity() {
         Log.d(TAG, "checkLoginStatus: Firebase User: ${currentFirebaseUser != null}, Session LoggedIn: $isLoggedInSession, Remember Me: $rememberMeStatus")
 
         if (currentFirebaseUser != null && isLoggedInSession && rememberMeStatus) {
-            // User is authenticated with Firebase, logged in according to session, AND "Remember Me" was checked.
-            // Navigate directly to the main app (LoggedInTest)
             Log.d(TAG, "Auto-logging in user: ${currentFirebaseUser.email}")
             navigateToMainApp()
             return
         } else if (isLoggedInSession && !rememberMeStatus) {
-            // User was logged in (according to SessionManager) but "Remember Me" was NOT ticked.
-            // This means we should clear the session and force them to re-login.
             Log.d(TAG, "User was logged in but 'Remember Me' was OFF. Clearing session.")
             sessionManager.logoutUser() // Clear any existing session data
-            // Also sign out from Firebase if they are still authenticated from a previous non-remembered session
             auth.signOut()
-            // Optionally clear pre-filled email/password fields
             emailEditText.text.clear()
             passwordEditText.text.clear()
             rememberMeCheckbox.isChecked = false // Ensure checkbox is unchecked
         }
-        // If neither condition is met, stay on LoginActivity for manual login
     }
 
     // --- Email/Password Login ---
@@ -170,22 +178,22 @@ class LoginActivity : AppCompatActivity() {
 
         loginButton.isEnabled = false // Disable button to prevent multiple clicks
         googleLoginButton.isEnabled = false // Also disable Google login
+        forgotPasswordText.isEnabled = false // Also disable forgot password link
 
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener(this) { task ->
-                loginButton.isEnabled = true // Re-enable button
-                googleLoginButton.isEnabled = true // Re-enable Google login
+                loginButton.isEnabled = true // Re-enable buttons
+                googleLoginButton.isEnabled = true
+                forgotPasswordText.isEnabled = true
 
                 if (task.isSuccessful) {
                     Log.d(TAG, "signInWithEmail:success")
                     val user = auth.currentUser
                     user?.let {
-                        // Store login session if successful
                         sessionManager.createLoginSession(it.email ?: email, rememberMe)
                         navigateToMainApp()
                     }
                 } else {
-                    // If sign in fails, display a message to the user.
                     Log.w(TAG, "signInWithEmail:failure", task.exception)
                     val errorMessage = when (task.exception) {
                         is FirebaseAuthInvalidUserException -> {
@@ -207,9 +215,8 @@ class LoginActivity : AppCompatActivity() {
         Log.d(TAG, "Initiating Google Sign-In flow.")
         loginButton.isEnabled = false // Disable buttons
         googleLoginButton.isEnabled = false
+        forgotPasswordText.isEnabled = false
 
-        // BEFORE launching the sign-in intent, sign out from GoogleSignInClient
-        // This clears the previously selected account, forcing the picker to show.
         googleSignInClient.signOut().addOnCompleteListener(this) {
             val signInIntent = googleSignInClient.signInIntent
             googleSignInLauncher.launch(signInIntent)
@@ -224,9 +231,6 @@ class LoginActivity : AppCompatActivity() {
                     Log.d(TAG, "Firebase Google Auth successful.")
                     val user = auth.currentUser
                     user?.let {
-                        // For Google sign-in, we assume "remember me" is always implied
-                        // or you can add a specific Google remember me toggle if needed.
-                        // For simplicity, let's assume if they used Google, they want to be remembered.
                         sessionManager.createLoginSession(it.email ?: "", true) // Always remember Google login
                         navigateToMainApp()
                     }
@@ -244,12 +248,12 @@ class LoginActivity : AppCompatActivity() {
                 }
                 loginButton.isEnabled = true // Re-enable buttons on completion
                 googleLoginButton.isEnabled = true
+                forgotPasswordText.isEnabled = true
             }
     }
 
     // --- Navigation ---
     private fun navigateToMainApp() {
-        // Correctly navigate to LoggedInTest activity (which uses activity_main.xml)
         val intent = Intent(this, LoggedInTest::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
@@ -258,8 +262,8 @@ class LoginActivity : AppCompatActivity() {
 
     // --- Setup for "Create an account" link ---
     private fun setupSignUpLink() {
-        val fullText = getString(R.string.create_account_link) // You'll need to define this string in strings.xml
-        val signUpText = "Create an account" // This part should match the clickable text in your string resource
+        val fullText = getString(R.string.create_account_link)
+        val signUpText = "Create an account"
         val spannableString = SpannableString(fullText)
 
         val clickableSpan = object : ClickableSpan() {
@@ -272,7 +276,7 @@ class LoginActivity : AppCompatActivity() {
 
             override fun updateDrawState(ds: TextPaint) {
                 super.updateDrawState(ds)
-                ds.color = resources.getColor(R.color.primary_blue, theme) // Use your primary_blue color
+                ds.color = resources.getColor(R.color.primary_blue, theme)
                 ds.isUnderlineText = false
             }
         }
