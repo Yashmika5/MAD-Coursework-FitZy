@@ -69,5 +69,6 @@
     <string name="verified_description">Your account has been successfully verified!\nWe\'re thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
     <string name="next_add_stats_text">Next, Add you stats here</string>
 
+    <string name="default_web_client_id">131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com</string>
 
 </resources>

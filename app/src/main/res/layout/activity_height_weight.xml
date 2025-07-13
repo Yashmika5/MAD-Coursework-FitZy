@@ -6,19 +6,17 @@
     android:layout_height="match_parent"
     android:id="@+id/height1"
     android:background="#FFFFFF"
-    tools:context=".MainActivity">
-
-    <ImageView
-        android:id="@+id/backButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="32dp"
-        android:padding="8dp"
-        android:src="@drawable/ic_arrow_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ContentDescription" />
+    tools:context=".HeightWeightActivity"> <ImageView
+    android:id="@+id/backButton"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:padding="8dp"
+    android:src="@drawable/ic_arrow_back"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    tools:ignore="ContentDescription" />
 
     <LinearLayout
         android:id="@+id/progressIndicator"
@@ -29,9 +27,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
-
-
     </LinearLayout>
 
     <TextView
@@ -107,18 +102,18 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:layout_marginTop="8dp"
-        android:padding="16dp"
-        android:background="@drawable/rounded_edittext_background"
-        android:hint="e.g., 70"
-        android:inputType="number"
-        android:maxLength="3"
-        android:textColor="#212121"
-        android:textSize="20sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/weightLabel" />
+    android:layout_marginEnd="32dp"
+    android:layout_marginTop="8dp"
+    android:padding="16dp"
+    android:background="@drawable/rounded_edittext_background"
+    android:hint="e.g., 70"
+    android:inputType="number"
+    android:maxLength="3"
+    android:textColor="#212121"
+    android:textSize="20sp"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/weightLabel" />
 
     <TextView
         android:id="@+id/weightUnit"
