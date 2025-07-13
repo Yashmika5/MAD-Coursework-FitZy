@@ -16,8 +16,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://jitpack.io") } // <--- ADD THIS LINE
+
     }
 }
+
+
 
 rootProject.name = "MAD Coursework(WELLNEST)"
 include(":app")

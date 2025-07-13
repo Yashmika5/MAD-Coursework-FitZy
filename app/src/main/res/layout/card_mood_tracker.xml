@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="4dp"
+    android:layout_margin="8dp"
+    app:cardBackgroundColor="@android:color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="How's Your Mood Today?"
+            android:textColor="@android:color/black"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_horizontal"
+            android:layout_marginBottom="16dp">
+
+            <!-- Mood Icons Row -->
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/happy_emoji"
+            android:layout_marginEnd="25dp"
+            android:contentDescription="Happy Emoji" />
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/neutral_emoji"
+            android:layout_marginEnd="25dp"
+            android:contentDescription="Neutral Emoji" />
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/sad_emoji"
+            android:layout_marginEnd="25dp"
+            android:contentDescription="Sad Emoji" />
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/angry_emoji"
+            android:contentDescription="Angry Emoji" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_new_entry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="New Entry"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/primary_blue"
+            app:cornerRadius="12dp"
+            android:paddingVertical="12dp"
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:drawableStart="@drawable/new_entry_ic"
+        android:drawableTint="@android:color/white"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:drawablePadding="8dp"
+        android:layout_marginBottom="16dp" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mood History"
+                android:textColor="@android:color/black"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_centerVertical="true" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/menu"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:contentDescription="More Options" />
+        </RelativeLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <!-- Mood History Items (Example) -->
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_mon" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_tue" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_wed" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_thu" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_fri" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_sat" />
+                <include layout="@layout/item_mood_history" android:id="@+id/mood_sun" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
