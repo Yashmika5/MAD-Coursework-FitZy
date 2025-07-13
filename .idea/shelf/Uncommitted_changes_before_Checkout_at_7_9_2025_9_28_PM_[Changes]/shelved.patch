@@ -1,0 +1,76 @@
+Index: app/src/main/java/com/example/madcourseworkwellnest/MainActivity.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.madcourseworkwellnest\r\n\r\nimport android.os.Bundle\r\nimport androidx.activity.enableEdgeToEdge\r\nimport androidx.appcompat.app.AppCompatActivity\r\nimport androidx.core.view.ViewCompat\r\nimport androidx.core.view.WindowInsetsCompat\r\n\r\nclass MainActivity : AppCompatActivity() {\r\n    override fun onCreate(savedInstanceState: Bundle?) {\r\n        super.onCreate(savedInstanceState)\r\n        enableEdgeToEdge()\r\nfeature/HomeScreen\r\n        setContentView(R.layout.activity_mygoals)\r\n        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mygoals)) { v, insets ->\r\n\r\n        setContentView(R.layout.activity_verify_email)\r\n        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.verify)) { v, insets ->\r\ndevelop2\r\n            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())\r\n            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)\r\n            insets\r\n        }\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/example/madcourseworkwellnest/MainActivity.kt b/app/src/main/java/com/example/madcourseworkwellnest/MainActivity.kt
+--- a/app/src/main/java/com/example/madcourseworkwellnest/MainActivity.kt	(revision b5f0e7608af9eedd98b9d67803e9597e642cffe3)
++++ b/app/src/main/java/com/example/madcourseworkwellnest/MainActivity.kt	(date 1751994785020)
+@@ -10,13 +10,10 @@
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+         enableEdgeToEdge()
+-feature/HomeScreen
+         setContentView(R.layout.activity_mygoals)
+         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mygoals)) { v, insets ->
+ 
+-        setContentView(R.layout.activity_verify_email)
+-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.verify)) { v, insets ->
+-develop2
++
+             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+             insets
+Index: app/build.gradle.kts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>plugins {\r\n    alias(libs.plugins.android.application)\r\n    alias(libs.plugins.kotlin.android)\r\n}\r\n\r\nandroid {\r\n    namespace = \"com.example.madcourseworkwellnest\"\r\n    compileSdk = 35\r\n\r\n    defaultConfig {\r\n        applicationId = \"com.example.madcourseworkwellnest\"\r\n        minSdk = 24\r\n        targetSdk = 35\r\n        versionCode = 1\r\n        versionName = \"1.0\"\r\n\r\n        testInstrumentationRunner = \"androidx.test.runner.AndroidJUnitRunner\"\r\n    }\r\n\r\n    buildTypes {\r\n        release {\r\n            isMinifyEnabled = false\r\n            proguardFiles(\r\n                getDefaultProguardFile(\"proguard-android-optimize.txt\"),\r\n                \"proguard-rules.pro\"\r\n            )\r\n        }\r\n    }\r\n    compileOptions {\r\n        sourceCompatibility = JavaVersion.VERSION_11\r\n        targetCompatibility = JavaVersion.VERSION_11\r\n    }\r\n    kotlinOptions {\r\n        jvmTarget = \"11\"\r\n    }\r\n\r\n    buildFeatures {\r\n        viewBinding = true // Recommended for easier view access, though we'll use findViewById for this guide\r\n    }\r\n}\r\n\r\ndependencies {\r\nfeature/HomeScreen\r\n=======\r\n    implementation (\"com.airbnb.android:lottie:6.4.0\")\r\n develop2\r\n    implementation(libs.androidx.core.ktx)\r\n    implementation(libs.androidx.appcompat)\r\n    implementation(libs.material)\r\n    implementation(libs.androidx.activity)\r\n    implementation(libs.androidx.constraintlayout)\r\n    implementation(\"com.mikhaellopez:circularprogressbar:3.1.0\")\r\n    testImplementation(libs.junit)\r\n    androidTestImplementation(libs.androidx.junit)\r\n    androidTestImplementation(libs.androidx.espresso.core)\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+--- a/app/build.gradle.kts	(revision b5f0e7608af9eedd98b9d67803e9597e642cffe3)
++++ b/app/build.gradle.kts	(date 1751994739812)
+@@ -40,10 +40,8 @@
+ }
+ 
+ dependencies {
+-feature/HomeScreen
+-=======
++
+     implementation ("com.airbnb.android:lottie:6.4.0")
+- develop2
+     implementation(libs.androidx.core.ktx)
+     implementation(libs.androidx.appcompat)
+     implementation(libs.material)
+Index: .idea/deploymentTargetSelector.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"deploymentTargetSelector\">\r\n    <selectionStates>\r\n      <SelectionState runConfigName=\"MAD_Coursework(WELLNEST).app\">\r\n        <option name=\"selectionMode\" value=\"DROPDOWN\" />\r\n feature/HomeScreen\r\n        <DropdownSelection timestamp=\"2025-07-08T15:24:43.598555700Z\">\r\n=======\r\n        <DropdownSelection timestamp=\"2025-07-08T08:46:02.776797900Z\">\r\ndevelop2\r\n          <Target type=\"DEFAULT_BOOT\">\r\n            <handle>\r\n              <DeviceId pluginId=\"PhysicalDevice\" identifier=\"serial=RZCX720KBJB\" />\r\n            </handle>\r\n          </Target>\r\n        </DropdownSelection>\r\n        <DialogSelection />\r\n      </SelectionState>\r\n    </selectionStates>\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/deploymentTargetSelector.xml b/.idea/deploymentTargetSelector.xml
+--- a/.idea/deploymentTargetSelector.xml	(revision b5f0e7608af9eedd98b9d67803e9597e642cffe3)
++++ b/.idea/deploymentTargetSelector.xml	(date 1752076569606)
+@@ -4,18 +4,6 @@
+     <selectionStates>
+       <SelectionState runConfigName="MAD_Coursework(WELLNEST).app">
+         <option name="selectionMode" value="DROPDOWN" />
+- feature/HomeScreen
+-        <DropdownSelection timestamp="2025-07-08T15:24:43.598555700Z">
+-=======
+-        <DropdownSelection timestamp="2025-07-08T08:46:02.776797900Z">
+-develop2
+-          <Target type="DEFAULT_BOOT">
+-            <handle>
+-              <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCX720KBJB" />
+-            </handle>
+-          </Target>
+-        </DropdownSelection>
+-        <DialogSelection />
+       </SelectionState>
+     </selectionStates>
+   </component>
