@@ -2,4 +2,24 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="background_color">#F5F5F5</color>
+    <color name="text_color_primary">#212121</color>
+    <color name="text_color_secondary">#757575</color>
+    <color name="light_blue_progress_bg">#E3F2FD</color>
+    <color name="dark_blue_progress">#2196F3</color>
+    <color name="red_button">#F44336</color>
+    <color name="blue_button">#BBDEFB</color>
+    <color name="blue_button_text">#1976D2</color>
+    <color name="card_background_color">#FFFFFF</color>
+    <color name="red_icon">#F44336</color>
+    <color name="green_icon">#4CAF50</color>
+    <color name="orange_icon">#FF9800</color>
+    <color name="bottom_nav_item_color">#757575</color>
+
+    <color name="primary_blue">#4285F4</color>
+
+    <color name="background_yellow">#FFFCE1</color>
+
+
 </resources>
