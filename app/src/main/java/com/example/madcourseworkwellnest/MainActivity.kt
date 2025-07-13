@@ -17,7 +17,7 @@ class MainActivity : AppCompatActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             // This code block will be executed once the timer is over
             // Start your main activity (in this case, RegisterActivity)
-            val intent = Intent(this, RegisterActivity::class.java)
+            val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
 
             // Close this activity
