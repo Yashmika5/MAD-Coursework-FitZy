@@ -16,12 +16,12 @@ class LoggedInTest : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main) // <<< Make sure this is R.layout.activity_main
+        setContentView(R.layout.activity_main)
 
         sessionManager = SessionManager(applicationContext)
 
-        welcomeTextView = findViewById(R.id.welcomeTextView)
-        logoutButton = findViewById(R.id.logoutButton)
+        welcomeTextView = findViewById(R.id.textView1)
+        logoutButton = findViewById(R.id.textView1)
 
         val userId = sessionManager.getUserId()
         welcomeTextView.text = "Welcome, ${userId ?: "Guest"}!"

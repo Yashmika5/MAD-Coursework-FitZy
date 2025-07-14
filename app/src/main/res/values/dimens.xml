@@ -1,9 +1,7 @@
- feature/HomeScreen
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="recycler_view_item_spacing">16dp</dimen>
 
-<resources>
     <dimen name="margin_small">8dp</dimen>
     <dimen name="margin_medium">16dp</dimen>
     <dimen name="margin_large">24dp</dimen>
@@ -24,9 +22,5 @@
 
     <dimen name="icon_size_medium">24dp</dimen>
 
-
-
-    <!-- verify email -->
     <dimen name="otp_box_size">56dp</dimen>
- develop2
 </resources>
