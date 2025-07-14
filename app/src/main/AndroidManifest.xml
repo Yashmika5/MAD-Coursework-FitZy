@@ -18,6 +18,10 @@
 
         <activity
             android:name=".NotificationsActivity"
+            android:exported="false"> </activity>
+
+        <activity
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -52,15 +56,7 @@
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
-        <activity android:name=".ResetPasswordActivity"
-            android:exported="true"
-            android:launchMode="singleTask"> <intent-filter>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:host="madcourseworkwellnest.page.link" android:scheme="https" />
-        </intent-filter>
-        </activity>
+
     </application>
 
 </manifest>

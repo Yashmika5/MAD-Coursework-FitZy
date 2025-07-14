@@ -20,8 +20,8 @@ class LoggedInTest : AppCompatActivity() {
 
         sessionManager = SessionManager(applicationContext)
 
-        welcomeTextView = findViewById(R.id.textView1)
-        logoutButton = findViewById(R.id.textView1)
+        welcomeTextView = findViewById(R.id.welcomeTextView)
+        logoutButton = findViewById(R.id.logoutButton)
 
         val userId = sessionManager.getUserId()
         welcomeTextView.text = "Welcome, ${userId ?: "Guest"}!"
