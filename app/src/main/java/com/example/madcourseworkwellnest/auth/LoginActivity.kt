@@ -1,6 +1,5 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableString
@@ -18,8 +17,11 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.utils.SessionManager // Your SessionManager import
-
+import com.example.madcourseworkwellnest.HomeActivity
+import com.example.madcourseworkwellnest.LoggedInTest
+import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.auth.RegisterActivity
+import com.example.madcourseworkwellnest.utils.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -73,7 +75,7 @@ class LoginActivity : AppCompatActivity() {
         googleSignInClient = GoogleSignIn.getClient(this, gso)
 
         googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
+            if (result.resultCode == RESULT_OK) {
                 val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
                 try {
                     val account = task.getResult(ApiException::class.java)
@@ -254,7 +256,7 @@ class LoginActivity : AppCompatActivity() {
 
     // --- Navigation ---
     private fun navigateToMainApp() {
-        val intent = Intent(this, LoggedInTest::class.java)
+        val intent = Intent(this, HomeActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
         finish() // Finish LoginActivity

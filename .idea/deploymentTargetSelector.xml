@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="MAD_Coursework(WELLNEST).app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-07-13T04:16:18.140439500Z">
+        <DropdownSelection timestamp="2025-07-15T19:01:04.809721400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\gajin\.android\avd\Medium_Phone.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCX720KBJB" />
             </handle>
           </Target>
         </DropdownSelection>

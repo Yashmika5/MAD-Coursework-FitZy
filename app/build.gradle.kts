@@ -45,6 +45,9 @@ android {
 }
 
 dependencies {
+
+    implementation("com.github.bumptech.glide:glide:4.12.0") // Or the latest version
+
     // Dependencies from feature/complete-auth-home (Firebase, Google Auth, Material, Lottie)
     implementation(platform("com.google.firebase:firebase-bom:33.1.0")) // Adjust BOM version if needed
     implementation("com.google.firebase:firebase-dynamic-links")

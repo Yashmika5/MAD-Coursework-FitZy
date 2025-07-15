@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="#F0F0F0"
     android:id="@+id/login"
     > <!-- Replace LoginActivity with your actual Activity name -->

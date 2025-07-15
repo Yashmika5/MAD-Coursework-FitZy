@@ -9,6 +9,7 @@
     tools:context=".HeightWeightActivity"> <ImageView
     android:id="@+id/backButton"
     android:layout_width="wrap_content"
+    android:fitsSystemWindows="true"
     android:layout_height="wrap_content"
     android:layout_marginStart="24dp"
     android:layout_marginTop="32dp"

@@ -1,6 +1,5 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableString
@@ -18,16 +17,20 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.example.madcourseworkwellnest.HeightWeightActivity
+import com.example.madcourseworkwellnest.PendingVerificationActivity
+import com.example.madcourseworkwellnest.R
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.Timestamp
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -72,7 +75,7 @@ class RegisterActivity : AppCompatActivity() {
         googleSignInClient = GoogleSignIn.getClient(this, gso)
 
         googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
+            if (result.resultCode == RESULT_OK) {
                 val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
                 try {
                     val account = task.getResult(ApiException::class.java)
@@ -303,14 +306,14 @@ class RegisterActivity : AppCompatActivity() {
             }
     }
 
-    private fun saveUserDataToFirestore(user: com.google.firebase.auth.FirebaseUser?, name: String, email: String, phoneNumber: String) {
+    private fun saveUserDataToFirestore(user: FirebaseUser?, name: String, email: String, phoneNumber: String) {
         user?.let {
             val userMap = hashMapOf(
                 "name" to name,
                 "email" to email,
                 "phoneNumber" to phoneNumber,
                 "uid" to it.uid,
-                "registrationDate" to Timestamp.now(),
+                "registrationDate" to Timestamp.Companion.now(),
                 "isEmailVerified" to it.isEmailVerified // Store verification status
             )
             Log.d(TAG, "Attempting to save initial user data to Firestore for user ID: ${it.uid}")

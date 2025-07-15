@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
+import com.example.madcourseworkwellnest.auth.LoginActivity
+
 // import androidx.core.view.ViewCompat
 // import androidx.core.view.WindowInsetsCompat // Uncomment if enableEdgeToEdge() is truly needed elsewhere and manually implemented
 
