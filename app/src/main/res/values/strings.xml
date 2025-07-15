@@ -23,9 +23,12 @@
     <string name="new_beginning">New beginning!</string> <string name="great_job">Great job!</string>
     <string name="start_again">Start Again</string>
 
+    <string name="rewind_10_desc">Rewind 10 seconds</string>
+    <string name="duration_end_time">10:00</string>
+    <string name="leave_button">Leave</string>
+    <string name="duration_start_time">7:35</string>s
 
-
-
+    <string name="day_text">Day 1</string>
 
     <string name="exit_session_title">Exit session?</string>
     <string name="continue_meditating_text">Continue meditating to get your daily streaks</string>
