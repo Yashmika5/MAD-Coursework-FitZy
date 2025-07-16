@@ -12,9 +12,10 @@ data class User(
     val notificationCount: Int = 0,
     val stepsGoal: Int = 10000,
     val waterGoal: Int = 2000, // in ml
-    val heightCm: Int = 0, // Default to 0, will be updated later
-    val weightKg: Int = 0, // Default to 0, will be updated later
+    val heightCm: Int = 0,
+    val weightKg: Int = 0,
     val phoneNumber: String = "",
+    val gender: String = "", // Add the gender field here
     val isEmailVerified: Boolean = false,
     val registrationDate: Timestamp? = null
 ) {
@@ -34,6 +35,7 @@ data class User(
             "heightCm" to heightCm,
             "weightKg" to weightKg,
             "phoneNumber" to phoneNumber,
+            "gender" to gender, // Include gender in the map representation
             "isEmailVerified" to isEmailVerified,
             "registrationDate" to registrationDate
         )

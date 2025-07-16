@@ -71,4 +71,9 @@
 
     <string name="default_web_client_id">131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com</string>
 
+    <string name="gender_label">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_other">Other</string>
+
 </resources>

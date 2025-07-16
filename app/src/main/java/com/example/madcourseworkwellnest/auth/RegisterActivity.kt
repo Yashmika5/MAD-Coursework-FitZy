@@ -12,6 +12,7 @@ import android.util.Patterns
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.RadioGroup // Import RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
@@ -46,6 +47,9 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var googleSignUpButton: MaterialButton
     private lateinit var signInLinkText: TextView
     private lateinit var termsOfServiceText: TextView
+
+    // Add RadioGroup for Gender
+    private lateinit var genderRadioGroup: RadioGroup // Declare RadioGroup
 
     // Firebase instances
     private lateinit var auth: FirebaseAuth
@@ -113,6 +117,9 @@ class RegisterActivity : AppCompatActivity() {
         signInLinkText = findViewById(R.id.sign_in_link_text)
         termsOfServiceText = findViewById(R.id.terms_of_service_text)
 
+        // Initialize genderRadioGroup
+        genderRadioGroup = findViewById(R.id.gender_radio_group)
+
         // Set listeners
         signUpButton.setOnClickListener {
             handleSignUp() // Email/Password registration
@@ -136,7 +143,16 @@ class RegisterActivity : AppCompatActivity() {
         val password = passwordEditText.text.toString()
         val confirmPassword = confirmPasswordEditText.text.toString()
 
-        // --- Input Validation ---
+        // Get selected gender
+        val selectedGenderId = genderRadioGroup.checkedRadioButtonId
+        val gender = when (selectedGenderId) {
+            R.id.radio_male -> "Male"
+            R.id.radio_female -> "Female"
+            R.id.radio_other -> "Other"
+            else -> "" // Handle case where no gender is selected, or make it mandatory
+        }
+
+        // --- Validation checks (existing code) ---
         if (name.isEmpty()) {
             nameEditText.error = "Name is required"
             nameEditText.requestFocus()
@@ -164,10 +180,16 @@ class RegisterActivity : AppCompatActivity() {
             Log.d(TAG, "Validation: Phone number is empty")
             return
         }
-        if (phoneNumber.length < 9 || phoneNumber.length > 10) {
+        if (phoneNumber.length < 9 || phoneNumber.length > 10) { // Assuming 9 or 10 digits for Sri Lankan numbers (after +94)
             phoneNumberEditText.error = "Enter a valid 9 or 10 digit phone number (e.g., 771234567)"
             phoneNumberEditText.requestFocus()
             Log.d(TAG, "Validation: Invalid phone number length for $phoneNumber")
+            return
+        }
+
+        if (gender.isEmpty()) { // Validate if gender is selected
+            Toast.makeText(this, "Please select your gender.", Toast.LENGTH_SHORT).show()
+            Log.d(TAG, "Validation: Gender not selected")
             return
         }
 
@@ -219,8 +241,8 @@ class RegisterActivity : AppCompatActivity() {
                                 Log.d(TAG, "Verification email sent to ${user.email}")
                                 Toast.makeText(this, "Registration successful! Verification email sent.", Toast.LENGTH_LONG).show()
 
-                                // Save initial user data to Firestore
-                                saveUserDataToFirestore(user, name, email, phoneNumber)
+                                // Save initial user data to Firestore, including gender
+                                saveUserDataToFirestore(user, name, email, phoneNumber, gender)
 
                                 // Navigate to PendingVerificationActivity
                                 val intent = Intent(this, PendingVerificationActivity::class.java)
@@ -234,7 +256,7 @@ class RegisterActivity : AppCompatActivity() {
                                 // Even if email sending fails, the user is created.
                                 // Consider what action to take here: still go to pending verification, or a different flow.
                                 // For now, we'll still go to PendingVerificationActivity as the user needs to verify.
-                                saveUserDataToFirestore(user, name, email, phoneNumber)
+                                saveUserDataToFirestore(user, name, email, phoneNumber, gender) // Save data even if email fails
                                 val intent = Intent(this, PendingVerificationActivity::class.java)
                                 intent.putExtra("USER_EMAIL", user.email)
                                 startActivity(intent)
@@ -279,8 +301,15 @@ class RegisterActivity : AppCompatActivity() {
                     val userEmail = googleAccount?.email ?: ""
                     val userPhoneNumber = "" // Not typically provided by Google Sign-In
 
+                    // For Google Sign-Up, you might not have gender directly.
+                    // You could prompt the user for it after successful Google sign-up,
+                    // or set a default/empty string for now.
+                    // For this example, we'll pass an empty string for gender with Google Sign-Up.
+                    // A better approach would be to collect it on the next screen (HeightWeightActivity).
+                    val userGender = "" // Google Sign-In doesn't provide gender directly
+
                     // Save initial user data to Firestore
-                    saveUserDataToFirestore(user, userName, userEmail, userPhoneNumber)
+                    saveUserDataToFirestore(user, userName, userEmail, userPhoneNumber, userGender) // Pass gender here
 
                     // Navigate directly to HeightWeightActivity after successful Google Sign-In
                     // as Google accounts are already email verified.
@@ -306,16 +335,26 @@ class RegisterActivity : AppCompatActivity() {
             }
     }
 
-    private fun saveUserDataToFirestore(user: FirebaseUser?, name: String, email: String, phoneNumber: String) {
+    // Modified saveUserDataToFirestore to accept gender
+    private fun saveUserDataToFirestore(user: FirebaseUser?, name: String, email: String, phoneNumber: String, gender: String) {
         user?.let {
             val userMap = hashMapOf(
-                "name" to name,
-                "email" to email,
-                "phoneNumber" to phoneNumber,
                 "uid" to it.uid,
-                "registrationDate" to Timestamp.Companion.now(),
-                "isEmailVerified" to it.isEmailVerified // Store verification status
+                "email" to email,
+                "name" to name,
+                "profilePicUrl" to "", // You can set this to a default profile picture URL if applicable
+                "currentMood" to "Neutral", // Default value
+                "notificationCount" to 0, // Default value
+                "stepsGoal" to 10000, // Default value
+                "waterGoal" to 2000, // Default value (in ml)
+                "heightCm" to 0, // Default value
+                "weightKg" to 0, // Default value
+                "phoneNumber" to phoneNumber,
+                "gender" to gender, // Add gender here!
+                "isEmailVerified" to it.isEmailVerified, // Email verification status
+                "registrationDate" to Timestamp.now() // Timestamp for registration
             )
+
             Log.d(TAG, "Attempting to save initial user data to Firestore for user ID: ${it.uid}")
 
             db.collection("users").document(it.uid)
@@ -329,6 +368,7 @@ class RegisterActivity : AppCompatActivity() {
                 }
         }
     }
+
 
 
     private fun setupSignInLink() {

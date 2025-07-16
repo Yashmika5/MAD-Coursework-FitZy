@@ -181,15 +181,6 @@
                     android:textStyle="bold"
                     android:paddingRight="15dp"/>
 
-              <!--  <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/dropdown_arrow"
-                    app:tint="@color/text_color_secondary"
-                    android:contentDescription="@string/dropdown_arrow_description"
-                    android:layout_marginStart="@dimen/margin_small"
-                    android:layout_marginEnd="@dimen/margin_medium"/> -->
-
                 <View
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
@@ -209,6 +200,59 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/gender_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/gender_label"
+                android:textColor="@color/text_color_primary"
+                android:textSize="@dimen/text_size_medium"
+                android:textStyle="bold"
+                android:layout_marginTop="@dimen/margin_large"
+                android:layout_marginHorizontal="@dimen/margin_large"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/phone_input_layout"
+                app:layout_constraintHorizontal_bias="0.0" />
+
+            <RadioGroup
+                android:id="@+id/gender_radio_group"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/margin_small"
+                android:layout_marginHorizontal="@dimen/margin_large"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/gender_label">
+
+                <RadioButton
+                    android:id="@+id/radio_male"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gender_male"
+                    android:textSize="@dimen/text_size_medium"
+                    android:textColor="@color/text_color_primary"
+                    android:layout_marginEnd="@dimen/margin_medium"/>
+
+                <RadioButton
+                    android:id="@+id/radio_female"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gender_female"
+                    android:textSize="@dimen/text_size_medium"
+                    android:textColor="@color/text_color_primary"
+                    android:layout_marginEnd="@dimen/margin_medium"/>
+
+                <RadioButton
+                    android:id="@+id/radio_other"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gender_other"
+                    android:textSize="@dimen/text_size_medium"
+                    android:textColor="@color/text_color_primary"/>
+
+            </RadioGroup>
+            <TextView
                 android:id="@+id/password_label_register"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -220,7 +264,7 @@
                 android:layout_marginHorizontal="@dimen/margin_large"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/phone_input_layout"
+                app:layout_constraintTop_toBottomOf="@id/gender_radio_group"
                 app:layout_constraintHorizontal_bias="0.0" />
 
             <com.google.android.material.textfield.TextInputLayout
