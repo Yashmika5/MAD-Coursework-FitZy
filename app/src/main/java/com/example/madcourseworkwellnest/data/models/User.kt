@@ -7,7 +7,7 @@ data class User(
     val uid: String = "",
     val email: String = "",
     val name: String = "",
-    val profilePicUrl: String = "",
+    val profilePicUrl: String = "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
     val currentMood: String = "Neutral",
     val notificationCount: Int = 0,
     val stepsGoal: Int = 10000,

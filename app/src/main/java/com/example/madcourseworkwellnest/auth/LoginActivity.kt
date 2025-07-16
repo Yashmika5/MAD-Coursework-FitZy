@@ -18,7 +18,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.madcourseworkwellnest.HomeActivity
-import com.example.madcourseworkwellnest.LoggedInTest
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.auth.RegisterActivity
 import com.example.madcourseworkwellnest.utils.SessionManager

@@ -1,4 +1,3 @@
-// com.example.madcourseworkwellnest.utils.SessionManager.kt (create this file)
 package com.example.madcourseworkwellnest.utils
 
 import android.content.Context
@@ -15,13 +14,12 @@ class SessionManager(context: Context) {
     // Keys for storing data
     private val KEY_IS_LOGGED_IN = "isLoggedIn"
     private val KEY_REMEMBER_ME = "rememberMe"
-    private val KEY_USER_ID = "userId" // Example: Store user ID or email
+    private val KEY_USER_ID = "userId" // Store user ID
 
     // --- Methods to manage login state ---
-
     fun createLoginSession(userId: String, rememberMe: Boolean) {
         editor.putBoolean(KEY_IS_LOGGED_IN, true)
-        editor.putString(KEY_USER_ID, userId)
+        editor.putString(KEY_USER_ID, userId) // Save user ID
         editor.putBoolean(KEY_REMEMBER_ME, rememberMe)
         editor.apply() // Apply asynchronously for better performance
     }
@@ -35,7 +33,7 @@ class SessionManager(context: Context) {
     }
 
     fun getUserId(): String? {
-        return prefs.getString(KEY_USER_ID, null)
+        return prefs.getString(KEY_USER_ID, null) // Retrieve user ID
     }
 
     fun logoutUser() {

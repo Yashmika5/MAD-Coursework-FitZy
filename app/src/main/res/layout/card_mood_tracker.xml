@@ -33,6 +33,7 @@
 
             <!-- Mood Icons Row -->
             <ImageView
+                android:id="@+id/iv_happy"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@drawable/happy_emoji"
@@ -40,6 +41,7 @@
             android:contentDescription="Happy Emoji" />
 
             <ImageView
+                android:id="@+id/iv_neutral"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@drawable/neutral_emoji"
@@ -47,6 +49,7 @@
             android:contentDescription="Neutral Emoji" />
 
             <ImageView
+                android:id="@+id/iv_sad"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@drawable/sad_emoji"
@@ -54,6 +57,7 @@
             android:contentDescription="Sad Emoji" />
 
             <ImageView
+                android:id="@+id/iv_angry"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@drawable/angry_emoji"

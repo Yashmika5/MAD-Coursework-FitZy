@@ -15,13 +15,15 @@
         android:id="@+id/navigation_fab_placeholder"
         android:title=""
         android:enabled="false"
-        android:visible="false" /> <item
-    android:id="@+id/navigation_brain"
-    android:icon="@drawable/ic_brain"
-    android:title="Brain" />
+        android:visible="false" />
 
-    <item android:id="@+id/navigation_heart"
-    android:icon="@drawable/ic_heart"
-    android:title="Heart" />
+    <item
+        android:id="@+id/navigation_brain"
+        android:icon="@drawable/ic_brain"
+        android:title="Brain" />
 
+    <item
+        android:id="@+id/navigation_heart"
+        android:icon="@drawable/ic_heart"
+        android:title="Heart" />
 </menu>

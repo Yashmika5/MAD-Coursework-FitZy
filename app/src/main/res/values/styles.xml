@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme. -->
+    <!-- Base application theme -->
     <style name="Theme.YourApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- Customize your theme here -->
         <item name="colorPrimary">@color/primary_blue</item>
         <item name="colorPrimaryVariant">@color/primary_blue</item>
         <item name="colorOnPrimary">@color/text_white</item>
@@ -12,33 +11,33 @@
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
     </style>
 
-    <!-- ShapeAppearanceOverlay for a perfectly circular FAB -->
+    <!-- ShapeAppearance for perfectly circular FAB -->
     <style name="ShapeAppearanceOverlay.App.FAB" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- ShapeAppearanceOverlay for circular ImageView (e.g., profile pic) -->
+    <!-- ShapeAppearance for circular ImageView (e.g., profile pic) -->
     <style name="ShapeAppearanceOverlay.App.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Bottom Nav Active Indicator Style (optional, for subtle highlight) -->
-    <style name="BottomNavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#D0E0F0</item>
-
-        <item name="android:width">24dp</item>
-        <item name="android:height">24dp</item> <item name="shapeAppearance">@style/ShapeAppearanceOverlay.App.BottomNavActiveIndicator</item>
-
+    <style name="BottomNavActiveIndicator" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="android:color">#D0E0F0</item> <!-- Active indicator color -->
+        <item name="android:width">30dp</item> <!-- Increased size of the dot -->
+        <item name="android:height">30dp</item> <!-- Increased size of the dot -->
+        <item name="shapeAppearance">@style/ShapeAppearanceOverlay.App.BottomNavActiveIndicator</item> <!-- Circular shape for the dot -->
     </style>
+
+    <!-- ShapeAppearance for Bottom Navigation Active Indicator -->
     <style name="ShapeAppearanceOverlay.App.BottomNavActiveIndicator" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">100%</item> </style>
+        <item name="cornerFamily">rounded</item> <!-- Makes it circular -->
+        <item name="cornerSize">100%</item> <!-- Ensures full circular shape -->
+    </style>
 
     <style name="ShapeAppearanceOverlay.App.CornerSize50Percent" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
-
 </resources>

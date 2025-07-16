@@ -38,7 +38,7 @@
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
         <activity
-            android:name=".HeightWeightActivity"
+            android:name=".auth.HeightWeightActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
@@ -55,10 +55,12 @@
             android:name=".HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
         <activity
-            android:name=".LoggedInTest"
+            android:name=".ui.goals.MyGoalsActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
 
 
     </application>

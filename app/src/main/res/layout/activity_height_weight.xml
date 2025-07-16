@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:id="@+id/height1"
     android:background="#FFFFFF"
-    tools:context=".HeightWeightActivity"> <ImageView
+    tools:context=".auth.HeightWeightActivity"> <ImageView
     android:id="@+id/backButton"
     android:layout_width="wrap_content"
     android:fitsSystemWindows="true"

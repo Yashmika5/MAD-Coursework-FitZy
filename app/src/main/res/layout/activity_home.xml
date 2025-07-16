@@ -111,7 +111,7 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="85dp"
+        android:layout_height="95dp"
         android:layout_gravity="bottom"
         android:background="@drawable/bottom_nav_background"
         app:itemActiveIndicatorStyle="@style/BottomNavActiveIndicator"
@@ -123,8 +123,6 @@
         android:id="@+id/fab_people"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|bottom"
-        android:layout_marginBottom="54dp"
         android:clickable="true"
         android:focusable="true"
         android:src="@drawable/ic_people"
@@ -134,7 +132,8 @@
         app:fabCustomSize="64dp"
         app:maxImageSize="36dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.FAB"
-        app:layout_behavior="com.google.android.material.behavior.HideBottomViewOnScrollBehavior"
-        app:elevation="8dp" />
+        app:elevation="8dp"
+        android:layout_marginBottom="54dp"
+        android:layout_marginEnd="16dp" app:layout_anchor="@id/bottom_navigation" app:layout_anchorGravity="center_horizontal|top" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

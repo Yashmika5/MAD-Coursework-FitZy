@@ -1,4 +1,4 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,7 +8,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.auth.LoginActivity
+import com.example.madcourseworkwellnest.R
 import com.google.firebase.firestore.FirebaseFirestore
 
 class HeightWeightActivity : AppCompatActivity() {

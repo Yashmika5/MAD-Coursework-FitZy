@@ -33,7 +33,7 @@
                 android:id="@+id/tv_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Wed. 11 Jun 2025"
+                android:text="Loading..."
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:layout_toEndOf="@id/iv_calendar"
@@ -50,6 +50,7 @@
                 android:contentDescription="Notification Icon" />
 
             <TextView
+                android:id="@+id/notificationCount"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_alignTop="@id/iv_notification"
@@ -58,7 +59,7 @@
                 android:layout_marginEnd="1dp"
                 android:background="@drawable/badge_background"
                 android:gravity="center"
-                android:text="3"
+                android:text="0"
                 android:textColor="@android:color/white"
                 android:textSize="10sp" />
 
@@ -74,7 +75,7 @@
                 android:id="@+id/iv_profile_pic"
                 android:layout_width="60dp"
                 android:layout_height="60dp"
-                android:src="@drawable/avatar"
+                android:src="@drawable/defaultpfp"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.Circle"
                 android:layout_marginEnd="12dp" />
@@ -89,7 +90,7 @@
                     android:id="@+id/tv_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hi, Yashmika!"
+                    android:text="Hi, User!"
                     android:textColor="@android:color/black"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -104,6 +105,7 @@
 
 
                     <ImageView
+                        android:id="@+id/mood_icon"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_happy_face"
@@ -111,9 +113,10 @@
                         android:contentDescription="Happy Face Icon" />
 
                     <TextView
+                        android:id="@+id/tvMood"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Happy"
+                        android:text="Loading..."
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>

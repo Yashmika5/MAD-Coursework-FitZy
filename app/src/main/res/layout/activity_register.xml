@@ -232,7 +232,8 @@
                     android:text="@string/gender_male"
                     android:textSize="@dimen/text_size_medium"
                     android:textColor="@color/text_color_primary"
-                    android:layout_marginEnd="@dimen/margin_medium"/>
+                    android:layout_marginEnd="@dimen/margin_medium"
+                    app:buttonTint="@color/radio_button_tint"/>
 
                 <RadioButton
                     android:id="@+id/radio_female"
@@ -241,7 +242,8 @@
                     android:text="@string/gender_female"
                     android:textSize="@dimen/text_size_medium"
                     android:textColor="@color/text_color_primary"
-                    android:layout_marginEnd="@dimen/margin_medium"/>
+                    android:layout_marginEnd="@dimen/margin_medium"
+                    app:buttonTint="@color/radio_button_tint"/>
 
                 <RadioButton
                     android:id="@+id/radio_other"
@@ -249,7 +251,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/gender_other"
                     android:textSize="@dimen/text_size_medium"
-                    android:textColor="@color/text_color_primary"/>
+                    android:textColor="@color/text_color_primary"
+                    app:buttonTint="@color/radio_button_tint"/>
 
             </RadioGroup>
             <TextView
