@@ -11,7 +11,7 @@ data class Goal(
     var currentProgress: Int = 0,         // Default 0 for current progress
     var totalTarget: Int = 0,             // Default 0 for total target
     val unit: String = "",                // Default empty string for unit
-    var isEnabled: Boolean = false,       // Default false for isEnabled
+    var isEnabled: Boolean = true,       // Default false for isEnabled
     var isExpanded: Boolean = false       // Default false for isExpanded
 ) {
     // This function converts the Goal object into a map format Firestore can use
