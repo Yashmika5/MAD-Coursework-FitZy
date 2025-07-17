@@ -1,24 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
     <item
-        android:id="@+id/nav_home"
+        android:id="@+id/navigation_home"
         android:icon="@drawable/ic_home"
         android:title="Home" />
+
     <item
-        android:id="@+id/nav_target"
-        android:icon="@drawable/ic_target"
+        android:id="@+id/navigation_target"
+        android:icon="@drawable/ic_goal"
         android:title="Target" />
+
     <item
-        android:id="@+id/nav_group"
-        android:icon="@drawable/ic_group"
-        android:title="Group" />
+        android:id="@+id/navigation_fab_placeholder"
+        android:title=""
+        android:enabled="false"
+        android:visible="false" />
+
     <item
-        android:id="@+id/nav_plus"
-            android:icon="@drawable/ic_plus1"
-        android:title="Plus" />
+        android:id="@+id/navigation_brain"
+        android:icon="@drawable/ic_brain"
+        android:title="Brain" />
+
     <item
-        android:id="@+id/nav_heart"
+        android:id="@+id/navigation_heart"
         android:icon="@drawable/ic_heart"
         android:title="Heart" />
 </menu>
