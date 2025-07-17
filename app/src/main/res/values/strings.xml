@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- App Name and General Descriptions (Harmonized) -->
-    <string name="app_name">MAD-Coursework-WELLNEST</string> <!-- Chosen from feature/complete-stepTracker -->
-    <string name="back_button_description">Back button</string> <!-- Chosen from feature/complete-stepTracker for better description -->
+    <!-- App Name and General Descriptions -->
+    <string name="app_name">MAD-Coursework-WELLNEST</string>
+    <string name="back_button_desc">Back button</string>
+    <string name="sessions_icon_desc">Sessions icon</string>
+    <string name="streaks_icon_desc">Streaks icon</string>
+    <string name="notification_icon_desc">Notification icon</string>
+    <string name="meditation_illustration_desc">Meditation illustration of a person meditating</string>
+    <string name="fab_desc">Floating action button for community</string>
 
-    <!-- Step Tracker Specific Strings (Harmonized) -->
+    <!-- Step Tracker Specific Strings -->
     <string name="step_tracker_title">Step Tracker</string>
-    <string name="steps_goal_text">steps of 10,000</string> <!-- Chosen from feature/complete-stepTracker for clarity -->
+    <string name="steps_goal_text">steps of 10,000</string>
     <string name="daily_goal_percentage_text">84% of Daily Goal</string>
     <string name="steps_to_go_text">1,568 steps to go!</string>
     <string name="pause_button_text">Pause</string>
@@ -23,7 +28,7 @@
     <string name="date_start_label">09 Jan</string>
     <string name="date_end_label">09 Feb</string>
 
-    <!-- Forgot Password Strings (from feature/complete-stepTracker) -->
+    <!-- Forgot Password Strings -->
     <string name="forgot_password_title">Forgot Password?</string>
     <string name="forgot_password_description">Enter your email address to get the password reset link.</string>
     <string name="email_address_label">Email Address</string>
@@ -31,7 +36,7 @@
     <string name="password_reset_button_text">Password Reset</string>
     <string name="create_account_link">Create an account</string>
 
-    <!-- Reset Password Strings (from feature/complete-stepTracker) -->
+    <!-- Reset Password Strings -->
     <string name="reset_password_title">Reset Password</string>
     <string name="reset_password_description">Enter your new password twice below to reset a new password</string>
     <string name="enter_new_password_label">Enter new password</string>
@@ -40,7 +45,7 @@
     <string name="re_enter_password_hint">............</string>
     <string name="reset_password_button_text_action">Reset Password</string>
 
-    <!-- Register Strings (from feature/complete-stepTracker) -->
+    <!-- Register Strings -->
     <string name="create_account_title">Create an account</string>
     <string name="name_label">Name</string>
     <string name="name_hint">Visal Lochana</string>
@@ -58,23 +63,44 @@
     <string name="email_hint_register">visal@gmail.com</string>
     <string name="sri_lanka_flag_description">Sri Lanka flag</string>
 
-    <!-- Verify Email Strings (from feature/complete-stepTracker) -->
+    <!-- Verify Email Strings -->
     <string name="otp_verification_title">OTP Verification</string>
     <string name="otp_description">Enter the verification code we just sent on your Email Address.</string>
     <string name="verify_button_text">Verify</string>
     <string name="resend_otp_timer">Resend OTP in 23s</string>
     <string name="resend_otp_action">Resend OTP</string>
     <string name="verified_title">Verified!</string>
-    <string name="verified_description">Your account has been successfully verified!\nWe\'re thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
-    <string name="next_add_stats_text">Next, Add you stats here</string>
+    <string name="verified_description">Your account has been successfully verified!\nWe're thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
+    <string name="next_add_stats_text">Next, Add your stats here</string>
 
-    <!-- Google Client ID (from feature/complete-stepTracker) -->
+    <!-- Google Client ID -->
     <string name="default_web_client_id">131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com</string>
 
-    <!-- Gender Selection Strings (from feature/complete-stepTracker) -->
+    <!-- Gender Selection Strings -->
     <string name="gender_label">Gender</string>
     <string name="gender_male">Male</string>
     <string name="gender_female">Female</string>
     <string name="gender_other">Other</string>
 
+    <!-- Meditation Strings -->
+    <string name="app_name2">Meditating</string>
+    <string name="back_button_desc2">Back button</string>
+    <string name="volume_icon_desc">Volume control</string>
+    <string name="replay_10_desc">Replay 10 seconds</string>
+    <string name="play_pause_desc">Play/Pause button</string>
+    <string name="forward_10_desc">Forward 10 seconds</string>
+    <string name="leave_session_desc">Leave meditation session</string>
+    <string name="new_beginning">New beginning!</string>
+    <string name="great_job">Great job!</string>
+    <string name="start_again">Start Again</string>
+    <string name="rewind_10_desc">Rewind 10 seconds</string>
+    <string name="duration_end_time">10:00</string>
+    <string name="leave_button">Leave</string>
+    <string name="duration_start_time">7:35</string>
+    <string name="day_text">Day 1</string>
+    <string name="exit_session_title">Exit session?</string>
+    <string name="continue_meditating_text">Continue meditating to get your daily streaks</string>
+    <string name="flame_icon_desc">Flame icon representing streak</string>
+    <string name="quit_button">Quit</string>
+    <string name="cancel_button">Cancel</string>
 </resources>
