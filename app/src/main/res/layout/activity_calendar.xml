@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F8FA"
+    tools:context=".MainActivity">
+
+    <!-- Top Blue Header Section -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/top_header_section"
+        android:layout_width="match_parent"
+        android:layout_height="280dp"
+        android:background="#4285F4"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Back Arrow -->
+        <ImageView
+            android:id="@+id/back_arrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="24dp"
+            android:src="@drawable/ic_arrow_back_white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:contentDescription="Back"
+             />
+
+        <!-- Mood Journal Title -->
+        <TextView
+            android:id="@+id/mood_journal_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="Mood Journal"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/back_arrow"
+            app:layout_constraintStart_toEndOf="@+id/back_arrow"
+            app:layout_constraintTop_toTopOf="@+id/back_arrow" />
+
+        <!-- Count Text (141/365) -->
+        <TextView
+            android:id="@+id/journal_count_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="141/365"
+            android:textColor="@android:color/white"
+            android:textSize="48sp"
+            android:textStyle="bold"
+            android:layout_marginTop="48dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/mood_journal_title" />
+
+        <!-- Description Text -->
+        <TextView
+            android:id="@+id/journal_description_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Journals this year. Keep it Up!"
+            android:textColor="@android:color/white"
+            android:textSize="18sp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/journal_count_text" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- White Card Section for Journal History -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/journal_history_card"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="32dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_nav_card"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/top_header_section"
+        app:layout_constraintVertical_bias="0"
+        android:layout_marginTop="-48dp"> <!-- Overlap with the blue header -->
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="385dp"
+            android:padding="24dp">
+
+            <!-- Journal History Header -->
+            <TextView
+                android:id="@+id/journal_history_header"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Journal History"
+                android:textColor="@android:color/black"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Month Filter (May) -->
+            <LinearLayout
+                android:id="@+id/month_filter_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="6dp"
+                app:layout_constraintBottom_toBottomOf="@+id/journal_history_header"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/journal_history_header">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="Calendar icon"
+                    android:src="@drawable/ic_calendar_icon"
+                    app:tint="@android:color/black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="May"
+                    android:textColor="@android:color/black"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="Dropdown arrow"
+                    android:src="@drawable/ic_arrow_down"
+                    app:tint="@android:color/black" />
+            </LinearLayout>
+
+            <!-- Emoji Grid -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/emoji_grid_layout"
+                android:layout_width="341dp"
+                android:layout_height="201dp"
+                android:layout_marginTop="24dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/journal_history_header">
+
+                <!-- Row 1 -->
+                <ImageView
+                    android:id="@+id/emoji_1_1"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/happyface_ic"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_1_2"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/happyface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_1"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_1_3"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_2"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_1_4"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/happyface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_3"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_1_5"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/neutralface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_4"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_1_6"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_5"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <!-- Row 2 -->
+
+                <ImageView
+                    android:id="@+id/emoji_1_7"
+                    style="@style/EmojiIconStyle"
+                    android:layout_width="42dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="132dp"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_1_6"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_1"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_1" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_2"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_1"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_2" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_3"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_2"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_3" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_4"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/happyface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_3"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_4" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_5"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/neutralface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_4"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_5" />
+
+                <ImageView
+                    android:id="@+id/emoji_2_6"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_5"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_6" />
+
+                <!-- Row 3 -->
+                <ImageView
+                    android:id="@+id/emoji_2_7"
+                    style="@style/EmojiIconStyle"
+                    android:layout_width="33dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/neutralface_ic"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.047"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_2_6"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_1_7" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_1"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_1" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_2"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_1"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_2" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_3"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_2"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_3" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_4"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_3"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_4" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_5"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/neutralface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_4"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_5" />
+
+                <ImageView
+                    android:id="@+id/emoji_3_6"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_5"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_6" />
+
+                <!-- Row 4 -->
+
+                <ImageView
+                    android:id="@+id/emoji_3_7"
+                    style="@style/EmojiIconStyle"
+                    android:layout_width="31dp"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="20dp"
+                    android:src="@drawable/angryface_ic"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_3_6"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_2_7" />
+
+                <ImageView
+                    android:id="@+id/emoji_4_1"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/sadface_ic"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_3_1" />
+
+                <ImageView
+                    android:id="@+id/emoji_4_2"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/happyface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_4_1"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_3_2" />
+
+                <ImageView
+                    android:id="@+id/emoji_4_3"
+                    style="@style/EmojiIconStyle"
+                    android:src="@drawable/neutralface_ic"
+                    app:layout_constraintStart_toEndOf="@+id/emoji_4_2"
+                    app:layout_constraintTop_toBottomOf="@+id/emoji_3_3" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Bottom Navigation Bar (reused from previous screen) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/bottom_nav_card"
+        android:layout_width="0dp"
+        android:layout_height="70dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="24dp"
+        app:cardCornerRadius="35dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:id="@+id/nav_home"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_home"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:contentDescription="Home" />
+
+            <ImageView
+                android:id="@+id/nav_target"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_target"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/nav_people"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/nav_home"
+                app:layout_constraintTop_toTopOf="parent"
+                android:contentDescription="Target" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/nav_people"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/ic_people"
+                app:fabCustomSize="60dp"
+                app:maxImageSize="36dp"
+                app:tint="@android:color/white"
+                app:backgroundTint="#2196F3"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:contentDescription="People" />
+
+            <ImageView
+                android:id="@+id/nav_add"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_add_nav"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/nav_heart"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/nav_people"
+                app:layout_constraintTop_toTopOf="parent"
+                android:contentDescription="Add" />
+
+            <ImageView
+                android:id="@+id/nav_heart"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_favorite"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:contentDescription="Heart" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
