@@ -17,9 +17,8 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.HomeActivity
 import com.example.madcourseworkwellnest.R
-import com.example.madcourseworkwellnest.auth.RegisterActivity
+import com.example.madcourseworkwellnest.HomeContainerActivity // Import HomeContainerActivity
 import com.example.madcourseworkwellnest.utils.SessionManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -37,7 +36,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var backArrowButton: ImageButton // Note: backArrowButton might not be present in activity_login.xml if it's not using a top bar include. If it causes an issue, you might need to remove this line or add a back arrow to your login layout.
 
     private lateinit var emailEditText: EditText
-    private lateinit var passwordEditText: EditText
+    private lateinit var passwordEditText: EditText // Corrected: Removed duplicate 'var'
     private lateinit var forgotPasswordText: TextView
     private lateinit var rememberMeCheckbox: CheckBox
     private lateinit var loginButton: MaterialButton
@@ -255,7 +254,8 @@ class LoginActivity : AppCompatActivity() {
 
     // --- Navigation ---
     private fun navigateToMainApp() {
-        val intent = Intent(this, HomeActivity::class.java)
+        // Navigate to HomeContainerActivity, which now hosts the main app fragments
+        val intent = Intent(this, HomeContainerActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
         finish() // Finish LoginActivity

@@ -16,66 +16,74 @@
         android:theme="@style/Theme.MADCourseworkWELLNEST"
         tools:targetApi="31">
 
-        <activity
-            android:name=".ui.notifications.NotificationsActivity"
-            android:exported="false"> </activity>
-
+        <!-- MainActivity: Your Splash Screen -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.NoActionBar"> <!-- Common for splash screens -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <!-- LoginActivity: Your authentication screen -->
         <activity
             android:name=".auth.LoginActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <!-- RegisterActivity: User registration -->
         <activity
             android:name=".auth.RegisterActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <!-- HeightWeightActivity: User profile setup -->
         <activity
             android:name=".auth.HeightWeightActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
+        <!-- PendingVerificationActivity: Email verification status -->
         <activity
             android:name=".auth.PendingVerificationActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <!-- VerifiedActivity: Email verification success -->
         <activity
             android:name=".auth.VerifiedActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
+        <!-- NotificationsActivity: Separate notifications screen -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".ui.notifications.NotificationsActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
+        <!-- HomeContainerActivity: The main activity that hosts your fragments and bottom navigation -->
         <activity
-            android:name=".ui.goals.MyGoalsActivity"
+            android:name=".HomeContainerActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
-        <activity
-            android:name=".ui.trackers.TrackersHomeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.MADCourseworkWELLNEST" />
-
+        <!-- StepTrackerActivity: A specific tracker detail screen, kept as activity -->
         <activity
             android:name=".ui.trackers.steptracker.StepTrackerActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
-        <activity
-            android:name=".ui.mentalHub.mentalHubHomeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
-
+        <!--
+            The following activities are assumed to be converted into Fragments
+            and will be hosted by HomeContainerActivity.
+            Therefore, their <activity> declarations are removed from here.
+        -->
+        <!-- <activity android:name=".HomeActivity" android:exported="false" android:theme="@style/Theme.MADCourseworkWELLNEST" /> -->
+        <!-- <activity android:name=".ui.goals.MyGoalsActivity" android:exported="false" android:theme="@style/Theme.MADCourseworkWELLNEST" /> -->
+        <!-- <activity android:name=".ui.trackers.TrackersHomeActivity" android:exported="false" android:theme="@style/Theme.MADCourseworkWELLNEST" /> -->
+        <!-- <activity android:name=".ui.mentalHub.mentalHubHomeActivity" android:exported="false" android:theme="@style/Theme.MADCourseworkWELLNEST" /> -->
 
     </application>
 

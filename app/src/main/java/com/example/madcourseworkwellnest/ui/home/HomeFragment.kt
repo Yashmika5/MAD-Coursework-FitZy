@@ -1,19 +1,20 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.ui.home
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.MenuItem
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
+import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.data.models.User
-import com.example.madcourseworkwellnest.ui.goals.MyGoalsActivity
-import com.example.madcourseworkwellnest.ui.mentalHub.mentalHubHomeActivity
-import com.example.madcourseworkwellnest.ui.trackers.TrackersHomeActivity // Import the new activity
+import com.example.madcourseworkwellnest.HomeContainerActivity // Import HomeContainerActivity
+import com.example.madcourseworkwellnest.ui.goals.MyGoalsFragment // Import MyGoalsFragment
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
@@ -22,7 +23,7 @@ import com.mikhaellopez.circularprogressbar.CircularProgressBar
 import java.text.SimpleDateFormat
 import java.util.*
 
-class HomeActivity : AppCompatActivity() {
+class HomeFragment : Fragment() {
 
     // UI elements for the header and mood tracker
     private lateinit var tvDate: TextView
@@ -32,7 +33,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var ivNotification: TextView
     private lateinit var tvMood: TextView
     private lateinit var moodIcon: ImageView
-    private lateinit var tvViewAll: TextView // Added for "View All" TextView
+    private lateinit var tvViewAll: TextView
 
     // UI elements for the wellness cards (Step, Water, Sleep)
     private lateinit var wellnessStepsCard: View
@@ -42,74 +43,53 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuth
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_home)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        val view = inflater.inflate(R.layout.fragment_home, container, false)
 
         // Initialize Firebase
         db = Firebase.firestore
         auth = FirebaseAuth.getInstance()
 
-        // Initialize views for the header and mood tracker
-        tvDate = findViewById(R.id.tv_date)
-        tvName = findViewById(R.id.tv_name)
-        ivProfilePic = findViewById(R.id.iv_profile_pic)
-        ivCalendar = findViewById(R.id.iv_calendar)
-        ivNotification = findViewById(R.id.notificationCount)
-        tvMood = findViewById(R.id.tvMood)
-        moodIcon = findViewById(R.id.mood_icon)
-        tvViewAll = findViewById(R.id.tv_view_all) // Initialize tvViewAll
+        // Initialize views from the inflated layout
+        tvDate = view.findViewById(R.id.tv_date)
+        tvName = view.findViewById(R.id.tv_name)
+        ivProfilePic = view.findViewById(R.id.iv_profile_pic)
+        ivCalendar = view.findViewById(R.id.iv_calendar)
+        ivNotification = view.findViewById(R.id.notificationCount)
+        tvMood = view.findViewById(R.id.tvMood)
+        moodIcon = view.findViewById(R.id.mood_icon)
+        tvViewAll = view.findViewById(R.id.tv_view_all)
 
         // Initialize references to the included wellness card layouts
-        wellnessStepsCard = findViewById(R.id.wellness_steps)
-        wellnessWaterCard = findViewById(R.id.wellness_water)
-        wellnessSleepCard = findViewById(R.id.wellness_sleep)
+        wellnessStepsCard = view.findViewById(R.id.wellness_steps)
+        wellnessWaterCard = view.findViewById(R.id.wellness_water)
+        wellnessSleepCard = view.findViewById(R.id.wellness_sleep)
 
         // Fetch user data (for header and mood)
         fetchUserData()
 
         // Set up click listeners for mood icons
-        setupMoodIconListeners()
+        setupMoodIconListeners(view)
 
         // Set up the "View All" click listener
         tvViewAll.setOnClickListener {
-            val intent = Intent(this, MyGoalsActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-        }
-
-        // Set up Bottom Navigation listener
-        val bottomNavigationView = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
-        bottomNavigationView.selectedItemId = R.id.navigation_home
-        bottomNavigationView.setOnNavigationItemSelectedListener { item: MenuItem ->
-            when (item.itemId) {
-                R.id.navigation_home -> {
-                    true
-                }
-                R.id.navigation_target -> {
-                    val intent = Intent(this, MyGoalsActivity::class.java)
-                    startActivity(intent)
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-                    true
-                }
-                R.id.navigation_heart -> { // New case for TrackersHomeActivity
-                    val intent = Intent(this, TrackersHomeActivity::class.java)
-                    startActivity(intent)
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-                    true
-                }
-                R.id.navigation_brain -> { // New case for TrackersHomeActivity
-                    val intent = Intent(this, mentalHubHomeActivity::class.java)
-                    startActivity(intent)
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-                    true
-                }
-                else -> false
+            // Navigate to MyGoalsFragment within the HomeContainerActivity
+            (activity as? HomeContainerActivity)?.let {
+                it.loadFragment(MyGoalsFragment())
+                // Optionally, update the selected item in the BottomNavigationView
+                // if the HomeContainerActivity exposes a method for it.
+                // For example: it.bottomNavigationView.selectedItemId = R.id.navigation_target
             }
         }
 
         // Fetch and display wellness data for the cards
         fetchWellnessDataForCards()
+
+        return view
     }
 
     // --- Functions for Header and Mood Tracker ---
@@ -131,7 +111,7 @@ class HomeActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener { exception ->
-                android.util.Log.e("HomeActivity", "Error fetching user data: ${exception.message}")
+                android.util.Log.e("HomeFragment", "Error fetching user data: ${exception.message}")
             }
     }
 
@@ -141,7 +121,7 @@ class HomeActivity : AppCompatActivity() {
         tvName.text = "Hi, ${user.name}"
 
         if (user.profilePicUrl.isNotEmpty()) {
-            Glide.with(this)
+            Glide.with(this) // Use 'this' (Fragment) for context
                 .load(user.profilePicUrl)
                 .into(ivProfilePic)
         } else {
@@ -160,17 +140,17 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupMoodIconListeners() {
-        findViewById<ImageView>(R.id.iv_happy).setOnClickListener {
+    private fun setupMoodIconListeners(view: View) {
+        view.findViewById<ImageView>(R.id.iv_happy).setOnClickListener {
             updateMood("Happy")
         }
-        findViewById<ImageView>(R.id.iv_neutral).setOnClickListener {
+        view.findViewById<ImageView>(R.id.iv_neutral).setOnClickListener {
             updateMood("Neutral")
         }
-        findViewById<ImageView>(R.id.iv_sad).setOnClickListener {
+        view.findViewById<ImageView>(R.id.iv_sad).setOnClickListener {
             updateMood("Sad")
         }
-        findViewById<ImageView>(R.id.iv_angry).setOnClickListener {
+        view.findViewById<ImageView>(R.id.iv_angry).setOnClickListener {
             updateMood("Angry")
         }
     }
@@ -184,10 +164,10 @@ class HomeActivity : AppCompatActivity() {
         db.collection("users").document(userId)
             .update("currentMood", mood)
             .addOnSuccessListener {
-                fetchUserData()
+                fetchUserData() // Refresh UI after mood update
             }
             .addOnFailureListener { exception ->
-                android.util.Log.e("HomeActivity", "Error updating mood: ${exception.message}")
+                android.util.Log.e("HomeFragment", "Error updating mood: ${exception.message}")
             }
     }
 
@@ -196,14 +176,14 @@ class HomeActivity : AppCompatActivity() {
     private fun fetchWellnessDataForCards() {
         val userId = auth.currentUser?.uid
         if (userId == null) {
-            android.util.Log.e("HomeActivity", "User not logged in to fetch wellness data for cards. Cannot proceed.")
+            android.util.Log.e("HomeFragment", "User not logged in to fetch wellness data for cards. Cannot proceed.")
             wellnessStepsCard.visibility = View.GONE
             wellnessWaterCard.visibility = View.GONE
             wellnessSleepCard.visibility = View.GONE
             return
         }
 
-        android.util.Log.d("HomeActivity", "Fetching wellness data for cards for user: $userId")
+        android.util.Log.d("HomeFragment", "Fetching wellness data for cards for user: $userId")
         fetchSingleWellnessItem(userId, "steps", wellnessStepsCard)
         fetchSingleWellnessItem(userId, "water", wellnessWaterCard)
         fetchSingleWellnessItem(userId, "sleep", wellnessSleepCard)
@@ -219,20 +199,20 @@ class HomeActivity : AppCompatActivity() {
                 if (documentSnapshot.exists()) {
                     val goal = documentSnapshot.toObject(Goal::class.java)
                     if (goal != null && goal.isEnabled) {
-                        android.util.Log.d("HomeActivity", "Successfully fetched and parsed $goalId data: $goal")
+                        android.util.Log.d("HomeFragment", "Successfully fetched and parsed $goalId data: $goal")
                         updateWellnessCardUI(cardView, goal)
                         cardView.visibility = View.VISIBLE
                     } else {
-                        android.util.Log.d("HomeActivity", "Wellness item '$goalId' not found or is not enabled for user $userId. Hiding card.")
+                        android.util.Log.d("HomeFragment", "Wellness item '$goalId' not found or is not enabled for user $userId. Hiding card.")
                         cardView.visibility = View.GONE
                     }
                 } else {
-                    android.util.Log.d("HomeActivity", "Document for wellness item '$goalId' does not exist in Firestore for user $userId. Hiding card.")
+                    android.util.Log.d("HomeFragment", "Document for wellness item '$goalId' does not exist in Firestore for user $userId. Hiding card.")
                     cardView.visibility = View.GONE
                 }
             }
             .addOnFailureListener { e ->
-                android.util.Log.e("HomeActivity", "Error fetching wellness data for '$goalId': ${e.message}", e)
+                android.util.Log.e("HomeFragment", "Error fetching wellness data for '$goalId': ${e.message}", e)
                 cardView.visibility = View.GONE
             }
     }
@@ -252,6 +232,7 @@ class HomeActivity : AppCompatActivity() {
         }
         circularProgressBar.progress = progressPercentage.toFloat()
 
+        // Use requireContext() or activity for context in fragments
         val progressColorResId = when (goal.id) {
             "meditation" -> R.color.primary_orange
             "sleep" -> R.color.primary_purple
@@ -260,8 +241,8 @@ class HomeActivity : AppCompatActivity() {
             "workout" -> R.color.primary_red
             else -> R.color.primary_green
         }
-        circularProgressBar.progressBarColor = ContextCompat.getColor(this, progressColorResId)
-        circularProgressBar.backgroundProgressBarColor = ContextCompat.getColor(this, R.color.light_gray_circle)
+        circularProgressBar.progressBarColor = ContextCompat.getColor(requireContext(), progressColorResId)
+        circularProgressBar.backgroundProgressBarColor = ContextCompat.getColor(requireContext(), R.color.light_gray_circle)
 
         val iconResId = when (goal.id) {
             "meditation" -> R.drawable.meditation_ic
@@ -280,13 +261,14 @@ class HomeActivity : AppCompatActivity() {
             else -> R.color.primary_teal
         }
         ivWellnessIcon.setImageResource(iconResId)
-        ivWellnessIcon.setColorFilter(ContextCompat.getColor(this, iconTintResId))
+        ivWellnessIcon.setColorFilter(ContextCompat.getColor(requireContext(), iconTintResId))
 
         tvWellnessValue.text = "${goal.currentProgress}/${goal.totalTarget} ${goal.unit}"
     }
 
     override fun onResume() {
         super.onResume()
+        // It's safe to call these in onResume as they fetch data and update UI
         fetchUserData()
         fetchWellnessDataForCards()
     }

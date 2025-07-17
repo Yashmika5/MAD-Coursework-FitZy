@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/trackers"
+    android:id="@+id/trackers_fragment_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:background="#F8F8F8">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -25,13 +25,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Mental Hub"
+            android:text="Health Trackers"
             android:textColor="#212121"
             android:textSize="22sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.0"
-            tools:layout_editor_absoluteX="16dp" />
+            tools:layout_editor_absoluteX="16dp"
+            android:textStyle="bold"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -42,8 +43,7 @@
         android:paddingStart="24dp"
         android:paddingTop="16dp"
         android:paddingEnd="24dp"
-        app:layout_constraintBottom_toTopOf="@id/bottom_navigation_container"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar">
 
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#2F4EFF"
+            app:cardBackgroundColor="#4F5EFF"
             app:cardCornerRadius="20dp"
             app:cardElevation="4dp"
             app:strokeWidth="0dp">
@@ -68,7 +68,7 @@
                     android:layout_height="50dp"
                     android:background="@drawable/circle_background_light_blue"
                     android:padding="12dp"
-                    android:src="@drawable/moodjournal_ic"
+                    android:src="@drawable/ic_steps"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -80,7 +80,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Mood Journal"
+                    android:text="Step Tracker"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp"
                     app:layout_constraintEnd_toStartOf="@id/arrowStep"
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="4dp"
-                    android:text="Track your emotions and\nreflect on your daily expirience"
+                    android:text="Track your daily steps\nand activity"
                     android:textColor="#E0E0E0"
                     android:textSize="14sp"
                     app:layout_constraintEnd_toStartOf="@id/arrowStep"
@@ -118,7 +118,7 @@
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#8E44AD"
+            app:cardBackgroundColor="#00BCD4"
             app:cardCornerRadius="20dp"
             app:cardElevation="4dp"
             app:strokeWidth="0dp">
@@ -132,9 +132,9 @@
                     android:id="@+id/waterIcon"
                     android:layout_width="50dp"
                     android:layout_height="50dp"
-                    android:background="@drawable/circle_background_light_purple"
+                    android:background="@drawable/circle_background_light_cyan"
                     android:padding="12dp"
-                    android:src="@drawable/meditation_ic_white"
+                    android:src="@drawable/ic_water_drop"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -146,7 +146,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Meditation Area"
+                    android:text="Water Tracker"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp"
                     app:layout_constraintEnd_toStartOf="@id/arrowWater"
@@ -159,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="4dp"
-                    android:text="Guided Sessions for\nmindfulness,relaxation and foucs"
+                    android:text="Monitor your daily\nhydration"
                     android:textColor="#E0E0E0"
                     android:textSize="14sp"
                     app:layout_constraintEnd_toStartOf="@id/arrowWater"
@@ -179,55 +179,71 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/sleepTrackerCard"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            app:cardBackgroundColor="#8E24AA"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
 
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="20dp">
+
+                <ImageView
+                    android:id="@+id/sleepIcon"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:background="@drawable/circle_background_light_purple"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_sleep_moon"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:ignore="ContentDescription" />
+
+                <TextView
+                    android:id="@+id/sleepTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Sleep Tracker"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    app:layout_constraintEnd_toStartOf="@id/arrowSleep"
+                    app:layout_constraintStart_toEndOf="@id/sleepIcon"
+                    app:layout_constraintTop_toTopOf="@id/sleepIcon" />
+
+                <TextView
+                    android:id="@+id/sleepDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="4dp"
+                    android:text="Track your sleep quality\nand duration"
+                    android:textColor="#E0E0E0"
+                    android:textSize="14sp"
+                    app:layout_constraintEnd_toStartOf="@id/arrowSleep"
+                    app:layout_constraintStart_toEndOf="@id/sleepIcon"
+                    app:layout_constraintTop_toBottomOf="@id/sleepTitle" />
+
+                <ImageView
+                    android:id="@+id/arrowSleep"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_arrow_right_white"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:ignore="ContentDescription" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/bottom_navigation_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottom_navigation"
-            android:layout_width="match_parent"
-            android:layout_height="95dp"
-            android:layout_marginBottom="-15dp"
-            android:background="@drawable/bottom_nav_background"
-            app:elevation="0dp"
-            app:itemActiveIndicatorStyle="@style/BottomNavActiveIndicator"
-            app:itemIconTint="@color/bottom_nav_item_color"
-            app:itemTextColor="@color/bottom_nav_item_color"
-            app:labelVisibilityMode="unlabeled"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:menu="@menu/bottom_nav_menu" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fab_people"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="true"
-            android:focusable="true"
-            android:src="@drawable/ic_people"
-            app:backgroundTint="@color/bottom_nav_selected_icon_color"
-            app:tint="@android:color/white"
-            app:borderWidth="0dp"
-            app:fabCustomSize="64dp"
-            app:maxImageSize="36dp"
-            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.FAB"
-            app:elevation="8dp"
-            android:layout_marginBottom="54dp"
-            app:layout_anchor="@id/bottom_navigation"
-            app:layout_anchorGravity="center_horizontal|top"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

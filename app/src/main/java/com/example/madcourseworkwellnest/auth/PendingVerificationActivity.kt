@@ -86,7 +86,7 @@ class PendingVerificationActivity : AppCompatActivity() {
                     // After reload, check user.isEmailVerified
                     if (user.isEmailVerified) {
                         Log.d(TAG, "Email successfully verified after check button click!")
-                        Toast.makeText(this, "Email verified successfully!", Toast.LENGTH_SHORT).show()
+                        //Toast.makeText(this, "Email verified successfully!", Toast.LENGTH_SHORT).show()
 
                         // Update Firestore with verification status
                         updateEmailVerificationStatus(user.uid, true)

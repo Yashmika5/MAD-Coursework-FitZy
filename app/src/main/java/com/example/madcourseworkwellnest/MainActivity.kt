@@ -4,13 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.activity.enableEdgeToEdge // Keeping this as it's useful for modern Android UI
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.madcourseworkwellnest.auth.LoginActivity
-
-// Uncomment these if you are manually handling window insets in the target activity
-// import androidx.core.view.ViewCompat
-// import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
     // Define the time for which the splash screen will be displayed (in milliseconds)
@@ -30,7 +26,7 @@ class MainActivity : AppCompatActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             // After the splash screen, navigate to the LoginActivity.
             // From LoginActivity, you'd then go to your main authenticated activity
-            // (e.g., the one containing the Step Tracker).
+            // (e.g., HomeContainerActivity).
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
 

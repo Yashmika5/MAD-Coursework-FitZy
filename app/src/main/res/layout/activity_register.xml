@@ -96,7 +96,7 @@
                 android:layout_marginTop="@dimen/margin_small"
                 android:layout_marginHorizontal="@dimen/margin_large"
                 android:background="@drawable/rounded_edittext_background"
-                android:hint="Visal Lochana"
+                android:hint="Full Name"
                 android:inputType="textPersonName"
                 android:padding="@dimen/padding_medium"
                 android:textColor="@android:color/black"
@@ -127,7 +127,7 @@
                 android:layout_marginTop="@dimen/margin_small"
                 android:layout_marginHorizontal="@dimen/margin_large"
                 android:background="@drawable/rounded_edittext_background"
-                android:hint="@string/email_hint_register"
+                android:hint="name@example.com"
                 android:inputType="textEmailAddress"
                 android:padding="@dimen/padding_medium"
                 android:textColor="@android:color/black"
@@ -281,7 +281,8 @@
                 app:layout_constraintTop_toBottomOf="@id/password_label_register"
                 app:passwordToggleEnabled="true"
                 app:boxBackgroundMode="none"
-                app:hintAnimationEnabled="false"> <com.google.android.material.textfield.TextInputEditText
+                app:hintAnimationEnabled="false">
+                <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/password_edit_text_register"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.madcourseworkwellnest.R
-import com.example.madcourseworkwellnest.ui.trackers.TrackersHomeActivity // Import your TrackersHomeActivity
+import com.example.madcourseworkwellnest.HomeContainerActivity // Import HomeContainerActivity
 
 class StepTrackerActivity : AppCompatActivity() {
 
@@ -22,8 +22,10 @@ class StepTrackerActivity : AppCompatActivity() {
 
         // Set an OnClickListener for the back arrow
         backArrow.setOnClickListener {
-            // Create an Intent to navigate back to TrackersHomeActivity
-            val intent = Intent(this, TrackersHomeActivity::class.java)
+            // Create an Intent to navigate back to HomeContainerActivity
+            val intent = Intent(this, HomeContainerActivity::class.java)
+            // Add flags to clear the activity stack and bring HomeContainerActivity to the front
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             // Optional: Add a transition animation for returning
             overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
@@ -37,8 +39,10 @@ class StepTrackerActivity : AppCompatActivity() {
     // Handle the system back button press
     override fun onBackPressed() {
         super.onBackPressed() // Call the superclass method
-        // Manually navigate back to TrackersHomeActivity if you want a specific animation or behavior
-        val intent = Intent(this, TrackersHomeActivity::class.java)
+        // Manually navigate back to HomeContainerActivity if you want a specific animation or behavior
+        val intent = Intent(this, HomeContainerActivity::class.java)
+        // Add flags to clear the activity stack and bring HomeContainerActivity to the front
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
         finish() // Finish this activity
