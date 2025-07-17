@@ -70,6 +70,10 @@
             android:name=".ui.trackers.steptracker.StepTrackerActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+        <activity
+            android:name=".ui.mentalHub.mentalHubHomeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
 
 

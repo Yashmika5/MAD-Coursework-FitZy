@@ -11,6 +11,7 @@ import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.ui.goals.GoalsAdapter
 import com.example.madcourseworkwellnest.HomeActivity
 import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.ui.mentalHub.mentalHubHomeActivity
 import com.example.madcourseworkwellnest.ui.trackers.TrackersHomeActivity
 import com.example.madcourseworkwellnest.utils.SessionManager // Assuming you use SessionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -52,6 +53,12 @@ class MyGoalsActivity : AppCompatActivity() {
                 }
                 R.id.navigation_heart -> { // New case for TrackersHomeActivity
                     val intent = Intent(this, TrackersHomeActivity::class.java)
+                    startActivity(intent)
+                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    true
+                }
+                R.id.navigation_brain -> { // New case for TrackersHomeActivity
+                    val intent = Intent(this, mentalHubHomeActivity::class.java)
                     startActivity(intent)
                     overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                     true

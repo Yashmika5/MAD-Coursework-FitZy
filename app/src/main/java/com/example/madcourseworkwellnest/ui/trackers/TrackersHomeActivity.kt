@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.HomeActivity // Import HomeActivity
 import com.example.madcourseworkwellnest.ui.goals.MyGoalsActivity // Import MyGoalsActivity
+import com.example.madcourseworkwellnest.ui.mentalHub.mentalHubHomeActivity
 import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView // Import MaterialCardView
@@ -45,6 +46,12 @@ class TrackersHomeActivity : AppCompatActivity() {
                 }
                 R.id.navigation_heart -> {
                     // Already on this screen, do nothing or refresh if needed
+                    true
+                }
+                R.id.navigation_brain -> { // New case for TrackersHomeActivity
+                    val intent = Intent(this, mentalHubHomeActivity::class.java)
+                    startActivity(intent)
+                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                     true
                 }
                 // Add cases for other navigation items if you have them
