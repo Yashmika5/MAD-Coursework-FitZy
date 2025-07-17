@@ -17,7 +17,7 @@
 
     <item
         android:id="@+id/navigation_globe"
-        android:icon="@drawable/ic_globe"
+        android:icon="@drawable/ic_add_nav"
         android:title="Globe" />
 
     <item
