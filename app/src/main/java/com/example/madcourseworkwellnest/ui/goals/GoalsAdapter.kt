@@ -34,7 +34,7 @@ class GoalsAdapter(private val goals: MutableList<Goal>) :
         val targetEditText: EditText = itemView.findViewById(R.id.target_edit_text)
         val cancelButton: Button = itemView.findViewById(R.id.cancel_button)
         val saveButton: Button = itemView.findViewById(R.id.save_button)
-        val unitTextView: TextView = itemView.findViewById(R.id.unit_text_view)
+        val unitTextView: TextView = itemView.findViewById(R.id.unit_text_view)//;
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GoalViewHolder {
