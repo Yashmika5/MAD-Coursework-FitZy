@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide
 import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.data.models.User
 import com.example.madcourseworkwellnest.ui.goals.MyGoalsActivity
+import com.example.madcourseworkwellnest.ui.trackers.TrackersHomeActivity // Import the new activity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
@@ -86,6 +87,12 @@ class HomeActivity : AppCompatActivity() {
                 }
                 R.id.navigation_target -> {
                     val intent = Intent(this, MyGoalsActivity::class.java)
+                    startActivity(intent)
+                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    true
+                }
+                R.id.navigation_heart -> { // New case for TrackersHomeActivity
+                    val intent = Intent(this, TrackersHomeActivity::class.java)
                     startActivity(intent)
                     overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                     true
