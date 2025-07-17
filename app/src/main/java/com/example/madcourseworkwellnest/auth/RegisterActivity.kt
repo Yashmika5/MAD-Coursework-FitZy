@@ -18,7 +18,7 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.PendingVerificationActivity
+import com.example.madcourseworkwellnest.auth.PendingVerificationActivity
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.auth.HeightWeightActivity

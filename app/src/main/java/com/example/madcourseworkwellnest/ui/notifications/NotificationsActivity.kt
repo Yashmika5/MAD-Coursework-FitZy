@@ -1,13 +1,12 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.ui.notifications
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-
-// Ensure these imports are correct based on where you've placed these files
-import com.example.madcourseworkwellnest.NotificationType
-import com.example.madcourseworkwellnest.NotificationAdapter
+import com.example.madcourseworkwellnest.ui.notifications.NotificationAdapter
+import com.example.madcourseworkwellnest.data.NotificationType
+import com.example.madcourseworkwellnest.R
 
 class NotificationsActivity : AppCompatActivity() { // FIX 1: Extend AppCompatActivity
     override fun onCreate(savedInstanceState: Bundle?) { // FIX 2: Add 'override' keyword

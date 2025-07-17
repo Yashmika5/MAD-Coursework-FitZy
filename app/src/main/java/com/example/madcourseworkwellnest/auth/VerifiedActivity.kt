@@ -1,10 +1,10 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.auth.HeightWeightActivity
+import com.example.madcourseworkwellnest.R
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 
@@ -40,7 +40,8 @@ class VerifiedActivity : AppCompatActivity() {
             // Consider if this backButton should just be hidden or lead to a different part of the app.
             // If it should *not* go back to the previous activity in the stack,
             // then it should also navigate forward or be disabled.
-            val intent = Intent(this, HeightWeightActivity::class.java) // Go to HeightWeight or main app
+            val intent =
+                Intent(this, HeightWeightActivity::class.java) // Go to HeightWeight or main app
             intent.putExtra("USER_ID", userId)
             startActivity(intent)
             finish()

@@ -1,18 +1,18 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.madcourseworkwellnest.auth.LoginActivity
+import com.example.madcourseworkwellnest.R
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.firestore.FirebaseFirestore // Import Firestore
+import com.google.firebase.firestore.FirebaseFirestore
 
 class PendingVerificationActivity : AppCompatActivity() {
 
@@ -110,7 +110,7 @@ class PendingVerificationActivity : AppCompatActivity() {
     private fun sendVerificationEmail(user: FirebaseUser) {
         // You'll need to pass the ActionCodeSettings here if you're using Dynamic Links
         // Make sure your RegisterActivity also passes ActionCodeSettings
-        val actionCodeSettings = com.google.firebase.auth.ActionCodeSettings.newBuilder()
+        val actionCodeSettings = ActionCodeSettings.newBuilder()
             .setAndroidPackageName(
                 "com.example.madcourseworkwellnest", // Your app's package name
                 true, // True if you want to install the app if not already installed

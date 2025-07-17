@@ -1,4 +1,4 @@
-package com.example.madcourseworkwellnest
+package com.example.madcourseworkwellnest.auth
 
 import android.util.Log
 import com.example.madcourseworkwellnest.data.models.User

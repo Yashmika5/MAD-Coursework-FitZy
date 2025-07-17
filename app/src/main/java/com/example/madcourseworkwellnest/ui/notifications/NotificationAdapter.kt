@@ -1,12 +1,12 @@
-package com.example.madcourseworkwellnest
-
+package com.example.madcourseworkwellnest.ui.notifications
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.data.NotificationType
 import com.google.android.material.imageview.ShapeableImageView
 
 class NotificationAdapter(private val notifications: List<NotificationType>) :
