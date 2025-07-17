@@ -17,7 +17,7 @@
         android:id="@+id/back_button_meditation_completed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_back" app:tint="@color/black"
+        app:srcCompat="@drawable/ic_back"
         android:padding="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
