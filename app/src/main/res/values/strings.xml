@@ -70,7 +70,7 @@
     <string name="resend_otp_timer">Resend OTP in 23s</string>
     <string name="resend_otp_action">Resend OTP</string>
     <string name="verified_title">Verified!</string>
-    <string name="verified_description">Your account has been successfully verified!\nWe're thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
+    <string name="verified_description">Your account has been successfully verified!\nWe\'re thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
     <string name="next_add_stats_text">Next, Add your stats here</string>
 
     <!-- Google Client ID -->
@@ -103,4 +103,7 @@
     <string name="flame_icon_desc">Flame icon representing streak</string>
     <string name="quit_button">Quit</string>
     <string name="cancel_button">Cancel</string>
+
+    <string name="back_button_description">Back to previous screen</string>
+
 </resources>

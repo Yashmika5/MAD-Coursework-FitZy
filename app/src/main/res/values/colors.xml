@@ -44,7 +44,6 @@
     <color name="bottom_nav_unselected_icon_color">#9E9E9E</color>
     <color name="bottom_nav_selected_text_color">@color/primary_blue</color>
     <color name="bottom_nav_unselected_text_color">#9E9E9E</color>
-    <color name="bottom_nav_item_color">#757575</color>
     <color name="bottom_nav_selected">#4285F4</color>
     <color name="bottom_nav_unselected">#757575</color>
     <color name="red_icon">#F44336</color>

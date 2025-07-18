@@ -3,7 +3,7 @@
     android:shape="rectangle">
     <corners android:radius="28dp" />
     <gradient
-        android:startColor="@color/app_leave_button_gradient_start"
-        android:endColor="@color/app_leave_button_gradient_end"
+        android:startColor="@color/red_button"
+        android:endColor="@color/red_button"
         android:angle="270" />
 </shape>
