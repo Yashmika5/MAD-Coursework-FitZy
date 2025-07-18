@@ -8,9 +8,9 @@ data class JournalEntry(
     val userId: String = "", // ID of the user who created the entry
     val title: String = "",
     val content: String = "",
-    val emotion: String = "", // e.g., "Happy", "Neutral", "Sad", "Angry"
+    val emotion: String = "", // e.g., "Happy", "Neutral", "Sad", "Angry" - remains String as per your existing code
     val timestamp: Timestamp = Timestamp.now() // Default to current timestamp
-) {
+){
     // You can add a toMap() method if you prefer to explicitly convert
     // to a Map for Firestore, though Firestore often handles data classes directly.
     fun toMap(): Map<String, Any> {
