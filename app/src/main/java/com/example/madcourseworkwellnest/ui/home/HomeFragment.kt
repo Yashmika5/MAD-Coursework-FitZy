@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
@@ -15,6 +16,7 @@ import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.data.models.User
 import com.example.madcourseworkwellnest.HomeContainerActivity // Import HomeContainerActivity
 import com.example.madcourseworkwellnest.ui.goals.MyGoalsFragment // Import MyGoalsFragment
+import com.example.madcourseworkwellnest.ui.moodJournal.NewJournalActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
@@ -34,6 +36,8 @@ class HomeFragment : Fragment() {
     private lateinit var tvMood: TextView
     private lateinit var moodIcon: ImageView
     private lateinit var tvViewAll: TextView
+    private lateinit var btnNewEntry: Button
+
 
     // UI elements for the wellness cards (Step, Water, Sleep)
     private lateinit var wellnessStepsCard: View
@@ -84,6 +88,13 @@ class HomeFragment : Fragment() {
                 // if the HomeContainerActivity exposes a method for it.
                 // For example: it.bottomNavigationView.selectedItemId = R.id.navigation_target
             }
+        }
+
+        btnNewEntry = view.findViewById(R.id.btn_new_entry)
+
+        btnNewEntry.setOnClickListener {
+            val intent = Intent(activity, NewJournalActivity::class.java)
+            startActivity(intent)
         }
 
         // Fetch and display wellness data for the cards
