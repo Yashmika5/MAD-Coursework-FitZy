@@ -20,4 +20,7 @@
     <dimen name="card_elevation">4dp</dimen>
     <dimen name="icon_size_medium">24dp</dimen>
     <dimen name="otp_box_size">56dp</dimen>
+
+    <dimen name="calendar_row_margin_bottom">16dp</dimen>
+
 </resources>

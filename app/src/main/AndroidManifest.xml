@@ -80,6 +80,11 @@
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
+        <activity
+            android:name=".ui.moodJournal.MoodJournalHistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
         <!--
             The following activities are assumed to be converted into Fragments
             and will be hosted by HomeContainerActivity.

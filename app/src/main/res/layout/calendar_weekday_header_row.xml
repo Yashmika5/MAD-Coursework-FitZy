@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:weightSum="7"
+    android:gravity="center"
+    android:paddingVertical="8dp">
+
+    <TextView style="@style/WeekdayHeaderStyle" android:text="S"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="M"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="T"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="W"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="T"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="F"/>
+    <TextView style="@style/WeekdayHeaderStyle" android:text="SA"/>
+
+</LinearLayout>

@@ -2,6 +2,7 @@ package com.example.madcourseworkwellnest.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,8 +15,8 @@ import com.bumptech.glide.Glide
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.data.models.User
-import com.example.madcourseworkwellnest.HomeContainerActivity // Import HomeContainerActivity
-import com.example.madcourseworkwellnest.ui.goals.MyGoalsFragment // Import MyGoalsFragment
+import com.example.madcourseworkwellnest.HomeContainerActivity
+import com.example.madcourseworkwellnest.ui.goals.MyGoalsFragment
 import com.example.madcourseworkwellnest.ui.moodJournal.NewJournalActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -24,6 +25,9 @@ import com.google.firebase.ktx.Firebase
 import com.mikhaellopez.circularprogressbar.CircularProgressBar
 import java.text.SimpleDateFormat
 import java.util.*
+
+import com.example.madcourseworkwellnest.data.models.JournalEntry
+import com.google.firebase.Timestamp
 
 class HomeFragment : Fragment() {
 
@@ -51,14 +55,11 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
-        // Initialize Firebase
         db = Firebase.firestore
         auth = FirebaseAuth.getInstance()
 
-        // Initialize views from the inflated layout
         tvDate = view.findViewById(R.id.tv_date)
         tvName = view.findViewById(R.id.tv_name)
         ivProfilePic = view.findViewById(R.id.iv_profile_pic)
@@ -68,25 +69,16 @@ class HomeFragment : Fragment() {
         moodIcon = view.findViewById(R.id.mood_icon)
         tvViewAll = view.findViewById(R.id.tv_view_all)
 
-        // Initialize references to the included wellness card layouts
         wellnessStepsCard = view.findViewById(R.id.wellness_steps)
         wellnessWaterCard = view.findViewById(R.id.wellness_water)
         wellnessSleepCard = view.findViewById(R.id.wellness_sleep)
 
-        // Fetch user data (for header and mood)
         fetchUserData()
-
-        // Set up click listeners for mood icons
         setupMoodIconListeners(view)
 
-        // Set up the "View All" click listener
         tvViewAll.setOnClickListener {
-            // Navigate to MyGoalsFragment within the HomeContainerActivity
             (activity as? HomeContainerActivity)?.let {
                 it.loadFragment(MyGoalsFragment())
-                // Optionally, update the selected item in the BottomNavigationView
-                // if the HomeContainerActivity exposes a method for it.
-                // For example: it.bottomNavigationView.selectedItemId = R.id.navigation_target
             }
         }
 
@@ -97,13 +89,10 @@ class HomeFragment : Fragment() {
             startActivity(intent)
         }
 
-        // Fetch and display wellness data for the cards
         fetchWellnessDataForCards()
 
         return view
     }
-
-    // --- Functions for Header and Mood Tracker ---
 
     private fun fetchUserData() {
         val userId = auth.currentUser?.uid
@@ -132,7 +121,7 @@ class HomeFragment : Fragment() {
         tvName.text = "Hi, ${user.name}"
 
         if (user.profilePicUrl.isNotEmpty()) {
-            Glide.with(this) // Use 'this' (Fragment) for context
+            Glide.with(this)
                 .load(user.profilePicUrl)
                 .into(ivProfilePic)
         } else {
@@ -141,48 +130,93 @@ class HomeFragment : Fragment() {
 
         ivNotification.text = user.notificationCount.toString()
 
-        tvMood.text = user.currentMood
+        // --- MODIFIED LINE HERE ---
+        // Convert the mood string (e.g., "HAPPY") to title case (e.g., "Happy") for display
+        tvMood.text = user.currentMood.toLowerCase(Locale.getDefault())
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+
+        // Mood icon logic still uses the uppercase string from Firestore, which is correct.
         when (user.currentMood) {
-            "Happy" -> moodIcon.setImageResource(R.drawable.happyface_ic)
-            "Neutral" -> moodIcon.setImageResource(R.drawable.neutralface_ic)
-            "Sad" -> moodIcon.setImageResource(R.drawable.sadface_ic)
-            "Angry" -> moodIcon.setImageResource(R.drawable.angryface_ic)
+            "HAPPY" -> moodIcon.setImageResource(R.drawable.happyface_ic)
+            "NEUTRAL" -> moodIcon.setImageResource(R.drawable.neutralface_ic)
+            "SAD" -> moodIcon.setImageResource(R.drawable.sadface_ic)
+            "ANGRY" -> moodIcon.setImageResource(R.drawable.angryface_ic)
             else -> moodIcon.setImageResource(R.drawable.neutralface_ic)
         }
     }
 
     private fun setupMoodIconListeners(view: View) {
         view.findViewById<ImageView>(R.id.iv_happy).setOnClickListener {
-            updateMood("Happy")
+            updateMood("HAPPY") // Keep passing uppercase to match MoodType enum values and Firestore storage
         }
         view.findViewById<ImageView>(R.id.iv_neutral).setOnClickListener {
-            updateMood("Neutral")
+            updateMood("NEUTRAL") // Keep passing uppercase
         }
         view.findViewById<ImageView>(R.id.iv_sad).setOnClickListener {
-            updateMood("Sad")
+            updateMood("SAD") // Keep passing uppercase
         }
         view.findViewById<ImageView>(R.id.iv_angry).setOnClickListener {
-            updateMood("Angry")
+            updateMood("ANGRY") // Keep passing uppercase
         }
     }
 
     private fun updateMood(mood: String) {
         val userId = auth.currentUser?.uid
         if (userId == null) {
+            Log.e("HomeFragment", "User not logged in. Cannot update mood or journal.")
             return
         }
 
         db.collection("users").document(userId)
             .update("currentMood", mood)
             .addOnSuccessListener {
-                fetchUserData() // Refresh UI after mood update
+                Log.d("HomeFragment", "User's currentMood updated to: $mood")
+                fetchUserData()
             }
             .addOnFailureListener { exception ->
-                android.util.Log.e("HomeFragment", "Error updating mood: ${exception.message}")
+                Log.e("HomeFragment", "Error updating user's currentMood: ${exception.message}", exception)
+            }
+
+        val todayDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        val journalEntriesRef = db.collection("journal_entries")
+
+        journalEntriesRef
+            .whereEqualTo("userId", userId)
+            .whereEqualTo("date", todayDate)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                if (!querySnapshot.isEmpty) {
+                    val document = querySnapshot.documents[0]
+                    journalEntriesRef.document(document.id)
+                        .update("emotion", mood)
+                        .addOnSuccessListener {
+                            Log.d("HomeFragment", "Existing journal entry for $todayDate updated with mood: $mood (ID: ${document.id})")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("HomeFragment", "Error updating existing journal entry for $todayDate: ${e.message}", e)
+                        }
+                } else {
+                    val newJournalEntry = JournalEntry(
+                        userId = userId,
+                        content = "",
+                        date = todayDate,
+                        title = "Daily Mood Check",
+                        emotion = mood,
+                        timestamp = Timestamp.now()
+                    )
+                    journalEntriesRef.add(newJournalEntry)
+                        .addOnSuccessListener { documentReference ->
+                            Log.d("HomeFragment", "New journal entry created for $todayDate with mood: $mood (ID: ${documentReference.id})")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("HomeFragment", "Error creating new journal entry for $todayDate: ${e.message}", e)
+                        }
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("HomeFragment", "Error querying journal entries for $todayDate: ${e.message}", e)
             }
     }
-
-    // --- Functions for Wellness Cards ---
 
     private fun fetchWellnessDataForCards() {
         val userId = auth.currentUser?.uid
@@ -243,7 +277,6 @@ class HomeFragment : Fragment() {
         }
         circularProgressBar.progress = progressPercentage.toFloat()
 
-        // Use requireContext() or activity for context in fragments
         val progressColorResId = when (goal.id) {
             "meditation" -> R.color.primary_orange
             "sleep" -> R.color.primary_purple
@@ -279,7 +312,6 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        // It's safe to call these in onResume as they fetch data and update UI
         fetchUserData()
         fetchWellnessDataForCards()
     }

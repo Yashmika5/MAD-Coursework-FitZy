@@ -1,4 +1,4 @@
-package com.example.madcourseworkwellnest.ui.moodJournal
+package com.example.madcourseworkwellnest.ui.moodJournalHistory // <--- Corrected package for ViewModel
 
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -7,23 +7,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.madcourseworkwellnest.data.models.JournalEntry
 import com.example.madcourseworkwellnest.data.models.MoodType
-import com.example.madcourseworkwellnest.data.repositories.JournalRepository // Import your new repository
+import com.example.madcourseworkwellnest.data.repositories.JournalRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
+import java.util.Locale // Ensure Locale is imported
 
 class MoodJournalHistoryViewModel(
-    private val repository: JournalRepository = JournalRepository() // Use the Firebase-backed repository
+    private val repository: JournalRepository = JournalRepository()
 ) : ViewModel() {
 
-    private val TAG = "MoodHistoryViewModel"
+    private val TAG = "MoodHistoryVM"
 
     private val _currentYearMonth = MutableLiveData(YearMonth.now())
     val currentYearMonth: LiveData<YearMonth> = _currentYearMonth
 
-    // Maps day of month to its mood type (e.g., 1 -> MoodType.HAPPY, 15 -> MoodType.SAD)
     private val _moodsForCalendar = MutableLiveData<Map<Int, MoodType>>()
     val moodsForCalendar: LiveData<Map<Int, MoodType>> = _moodsForCalendar
 
@@ -31,80 +30,93 @@ class MoodJournalHistoryViewModel(
     val totalJournalsThisYear: LiveData<Int> = _totalJournalsThisYear
 
     init {
-        // Load initial data for the current month and year
+        // Initialize with the current month and fetch data
         _currentYearMonth.value?.let { yearMonth ->
             loadMoodsForMonth(yearMonth)
         }
-        calculateTotalJournalsThisYear(LocalDate.now().year)
+        calculateTotalJournalsForCurrentYear() // Fetch total journals for the current year
     }
 
+    // Call this to change the month (e.g., from DatePickerDialog)
     fun selectMonth(year: Int, month: Int) {
         val newYearMonth = YearMonth.of(year, month)
         if (newYearMonth != _currentYearMonth.value) {
             _currentYearMonth.value = newYearMonth
-            loadMoodsForMonth(newYearMonth)
-            // Re-calculate total journals if the year changes (though this might be slow for large datasets)
+            loadMoodsForMonth(newYearMonth) // Load moods for the new month
+            // Re-calculate total journals if the year changes
             if (newYearMonth.year != LocalDate.now().year) {
-                calculateTotalJournalsThisYear(newYearMonth.year)
+                calculateTotalJournalsForYear(newYearMonth.year)
             } else {
-                calculateTotalJournalsThisYear(LocalDate.now().year)
+                calculateTotalJournalsForCurrentYear() // Recalculate for current year if still in same year
             }
+        }
+    }
+
+    // Call this to fetch moods for the currently set month
+    fun fetchMoodsForCurrentMonth() {
+        _currentYearMonth.value?.let {
+            loadMoodsForMonth(it)
         }
     }
 
     private fun loadMoodsForMonth(yearMonth: YearMonth) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val entries = repository.getJournalEntriesForMonth(yearMonth)
-            val moodMap = entries.associate {
-                it.timestamp.toDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate().dayOfMonth to (MoodType.fromString(it.emotion) ?: MoodType.NEUTRAL)
+        viewModelScope.launch(Dispatchers.IO) { // Use Dispatchers.IO for network/database operations
+            val userId = repository.getCurrentUserId() ?: run {
+                //Log.e(TAG, "User ID is null. Cannot load moods for month.")
+                _moodsForCalendar.postValue(emptyMap())
+                return@launch
             }
-            _moodsForCalendar.postValue(moodMap)
-            Log.d(TAG, "Loaded moods for ${yearMonth.month}: $moodMap")
+
+           // Log.d(TAG, "Loading moods for month: $yearMonth for userId: $userId")
+
+            // Corrected Flow collection
+            repository.getJournalEntriesForMonth(userId, yearMonth)
+                .collect { entries ->
+                   // Log.d(TAG, "Received ${entries.size} entries from repository for $yearMonth.")
+                    val dailyMoods = mutableMapOf<Int, MoodType>()
+                    entries.forEach { entry ->
+                        try {
+                            val entryDate = LocalDate.parse(entry.date)
+                            val day = entryDate.dayOfMonth
+                            // Corrected: Use fromFirestoreString and default to NONE
+                            val mood = MoodType.fromFirestoreString(entry.emotion) ?: MoodType.NONE
+
+                          //  Log.d(TAG, "Processing entry: ID=${entry.id}, StoredDate='${entry.date}', ParsedDay=$day, StoredEmotion='${entry.emotion}', ParsedMood=$mood")
+
+                            // This will overwrite if multiple entries exist for the same day (keeps the last one)
+                            dailyMoods[day] = mood
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error parsing date or mood for entry ID: ${entry.id}, date: ${entry.date}, emotion: ${entry.emotion}", e)
+                            // Attempt to add a NONE mood if date is parsable but mood isn't
+                            try {
+                                val entryDate = LocalDate.parse(entry.date)
+                                dailyMoods[entryDate.dayOfMonth] = MoodType.NONE
+                            } catch (dateParseError: Exception) {
+                                Log.e(TAG, "Failed to parse date string for entry ${entry.id} during error handling: ${entry.date}")
+                            }
+                        }
+                    }
+                    Log.d(TAG, "Final dailyMoods map for $yearMonth: $dailyMoods")
+                    _moodsForCalendar.postValue(dailyMoods)
+                }
         }
     }
 
-    private fun calculateTotalJournalsThisYear(year: Int) {
+    // New method to fetch total journals for the current year
+    fun calculateTotalJournalsForCurrentYear() {
+        calculateTotalJournalsForYear(LocalDate.now().year)
+    }
+
+    private fun calculateTotalJournalsForYear(year: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            val count = repository.getTotalJournalsForYear(year)
+            val userId = repository.getCurrentUserId() ?: run {
+                _totalJournalsThisYear.postValue(0)
+               // Log.e(TAG, "User ID is null. Cannot calculate total journals.")
+                return@launch
+            }
+            val count = repository.getTotalJournalsForYear(userId, year)
             _totalJournalsThisYear.postValue(count)
-            Log.d(TAG, "Total journals for $year: $count")
+           // Log.d(TAG, "Total journals for $year: $count")
         }
-    }
-
-    // Function to retrieve a specific journal entry ID when a mood icon is clicked
-    fun getJournalEntryIdForDay(dayOfMonth: Int): String? {
-        val selectedDate = LocalDate.of(
-            _currentYearMonth.value!!.year,
-            _currentYearMonth.value!!.month,
-            dayOfMonth
-        )
-        // This would require a more specific query in the repository
-        // For simplicity, we'll try to find it from the currently loaded moods.
-        // A direct query by date is better for a real app, as done in NewJournalActivity.
-        // However, NewJournalActivity loads by today's date, not a specific historic date.
-        // To properly pass an existing entry to NewJournalActivity, you might need to query by date.
-        // For now, we can iterate over the _moodsForCalendar to find a matching entry ID from the repository
-        // (but repository doesn't have get by date for a specific ID, only month).
-        // Let's rely on NewJournalActivity's existing "loadTodayJournalEntry" logic if no ID is passed.
-
-        // **IMPORTANT:** The JournalEntry data class does not have LocalDate, only Timestamp.
-        // The repository should return JournalEntry, and the caller (here) should convert.
-        // The previous `getJournalEntryByDate` in the simulated repository is not directly available in FirebaseJournalRepository.
-        // The current implementation of `NewJournalActivity` loads "today's" entry.
-        // To edit a specific past entry, you need to pass its ID to `NewJournalActivity`.
-        // Let's assume you'll modify `NewJournalActivity` to accept an `entryId` intent extra.
-
-        // This method will actually return null here,
-        // and MoodJournalHistoryActivity will just pass the date for a new entry.
-        // If you want to load a specific historical entry for editing, you'll need
-        // to adapt NewJournalActivity to take an entry ID from the intent.
-
-        val entry = _moodsForCalendar.value?.entries?.find {
-            it.key == dayOfMonth // Found mood for this day
-        }
-        // This is a placeholder; you'd need a more robust way to get the *ID* of the entry for that day
-        // from the repository, if `NewJournalActivity` is to load a specific existing entry by ID.
-        // For now, we'll just pass the date, and NewJournalActivity will check for today's entry.
-        return null // Indicates no specific ID found via this simplified method
     }
 }

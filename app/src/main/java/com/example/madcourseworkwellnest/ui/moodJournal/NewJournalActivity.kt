@@ -14,11 +14,14 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.HomeContainerActivity
 import com.example.madcourseworkwellnest.data.models.JournalEntry
+import com.example.madcourseworkwellnest.data.models.MoodType // Make sure MoodType is imported
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.util.Calendar
-import android.util.Log // Keep Log for critical errors/debugging
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale // Import Locale for .uppercase()
+import android.util.Log
 
 class NewJournalActivity : AppCompatActivity() {
 
@@ -30,17 +33,19 @@ class NewJournalActivity : AppCompatActivity() {
     private lateinit var journalEntryEditText: EditText
     private lateinit var createJournalButton: Button
     private lateinit var countChars: TextView
+    private lateinit var tvJournalDate: TextView
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
-    private val TAG = "NewJournalActivity" // Concise TAG for focused logging
+    private val TAG = "NewJournalActivity"
+
+    private lateinit var currentViewingDate: LocalDate // Date for the current journal view
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_moodjournal_new)
 
-        // Only log activity start for debugging
         Log.d(TAG, "onCreate: Activity started. User UID: ${auth.currentUser?.uid ?: "N/A"}")
 
         supportActionBar?.hide()
@@ -51,6 +56,7 @@ class NewJournalActivity : AppCompatActivity() {
         journalEntryEditText = findViewById(R.id.journalEntryEditText)
         countChars = findViewById(R.id.countChars)
         createJournalButton = findViewById(R.id.createJournalButton)
+        tvJournalDate = findViewById(R.id.tvJournalDate) // Initialize the TextView for date
 
         backArrow.setOnClickListener {
             navigateToHome()
@@ -78,22 +84,32 @@ class NewJournalActivity : AppCompatActivity() {
         val frameEmotionSad: FrameLayout = findViewById(R.id.frameEmotionSad)
         val frameEmotionAngry: FrameLayout = findViewById(R.id.frameEmotionAngry)
 
-        frameEmotionHappy.setOnClickListener { onEmotionSelected(frameEmotionHappy, "Happy") }
-        frameEmotionNeutral.setOnClickListener { onEmotionSelected(frameEmotionNeutral, "Neutral") }
-        frameEmotionSad.setOnClickListener { onEmotionSelected(frameEmotionSad, "Sad") }
-        frameEmotionAngry.setOnClickListener { onEmotionSelected(frameEmotionAngry, "Angry") }
+        frameEmotionHappy.setOnClickListener { onEmotionSelected(frameEmotionHappy, MoodType.HAPPY.name) }
+        frameEmotionNeutral.setOnClickListener { onEmotionSelected(frameEmotionNeutral, MoodType.NEUTRAL.name) }
+        frameEmotionSad.setOnClickListener { onEmotionSelected(frameEmotionSad, MoodType.SAD.name) }
+        frameEmotionAngry.setOnClickListener { onEmotionSelected(frameEmotionAngry, MoodType.ANGRY.name) }
 
         createJournalButton.setOnClickListener {
             handleJournalSubmission()
         }
 
-        // Load today's entry when the activity starts
-        loadTodayJournalEntry()
+        // Determine the date to load/create for
+        val dateString = intent.getStringExtra("SELECTED_DATE")
+        if (dateString != null) {
+            currentViewingDate = LocalDate.parse(dateString)
+        } else {
+            currentViewingDate = LocalDate.now() // Default to today if no date passed
+        }
+
+        // Display the determined date
+        tvJournalDate.text = currentViewingDate.format(DateTimeFormatter.ofPattern("EEEE, MMMM dd, yyyy"))
+
+        // Load the journal entry for the determined date
+        loadJournalEntryForDate(currentViewingDate)
     }
 
     private fun navigateToHome() {
         val intent = Intent(this, HomeContainerActivity::class.java)
-        // Clear activity stack to prevent going back to NewJournalActivity from Home
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
@@ -101,11 +117,10 @@ class NewJournalActivity : AppCompatActivity() {
     }
 
     fun onEmotionSelected(frame: FrameLayout, emotion: String) {
-        selectedFrame?.background = null // Clear previous selection
+        selectedFrame?.background = null
         selectedFrame = frame
-        selectedFrame?.setBackgroundResource(R.drawable.border_selected) // Apply new selection border
+        selectedFrame?.setBackgroundResource(R.drawable.border_selected)
         selectedEmotion = emotion
-        // Removed Toast message here for smoother UX
     }
 
     private fun handleJournalSubmission() {
@@ -129,11 +144,12 @@ class NewJournalActivity : AppCompatActivity() {
         val content = journalEntryEditText.text.toString().trim()
 
         if (!validateInputs(title, content)) {
-            return // Validation failed, errors shown by validateInputs
+            return
         }
 
         val newJournalEntry = JournalEntry(
             userId = userId,
+            date = currentViewingDate.toString(), // Save the date string (YYYY-MM-DD)
             title = title,
             content = content,
             emotion = selectedEmotion,
@@ -143,16 +159,17 @@ class NewJournalActivity : AppCompatActivity() {
         db.collection("journal_entries")
             .add(newJournalEntry)
             .addOnSuccessListener { documentReference ->
-                // Update the 'id' field within the newly created document
                 db.collection("journal_entries").document(documentReference.id)
                     .update("id", documentReference.id)
                     .addOnSuccessListener {
-                        updateUserMood(userId, selectedEmotion) // Update user's mood after successful journal save
+                        // FIX FOR ISSUE 1: Conditionally update user's general mood
+                        if (currentViewingDate == LocalDate.now()) {
+                            updateUserMood(userId, selectedEmotion)
+                        }
                         Toast.makeText(this, "Journal entry created successfully!", Toast.LENGTH_SHORT).show()
                         navigateToHome()
                     }
                     .addOnFailureListener { e ->
-                        // Log only, user facing toast is handled below
                         Log.e(TAG, "createJournalEntry: Error updating journal ID: ${e.message}", e)
                         Toast.makeText(this, "Error updating journal ID: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
@@ -168,20 +185,23 @@ class NewJournalActivity : AppCompatActivity() {
         val content = journalEntryEditText.text.toString().trim()
 
         if (!validateInputs(title, content) || existingJournalEntryId == null) {
-            return // Validation failed or no existing ID, errors shown by validateInputs
+            return
         }
 
         val updates = hashMapOf(
             "title" to title,
             "content" to content,
-            "emotion" to selectedEmotion
-            // Timestamp is not updated on purpose for existing entries to preserve original creation time
+            "emotion" to selectedEmotion,
+            "date" to currentViewingDate.toString() // Ensure date is consistent on update
         )
 
         db.collection("journal_entries").document(existingJournalEntryId!!)
             .update(updates as Map<String, Any>)
             .addOnSuccessListener {
-                updateUserMood(userId, selectedEmotion) // Update user's mood after successful journal update
+                // FIX FOR ISSUE 1: Conditionally update user's general mood
+                if (currentViewingDate == LocalDate.now()) {
+                    updateUserMood(userId, selectedEmotion)
+                }
                 Toast.makeText(this, "Journal entry updated successfully!", Toast.LENGTH_SHORT).show()
                 navigateToHome()
             }
@@ -201,38 +221,26 @@ class NewJournalActivity : AppCompatActivity() {
             journalEntryEditText.error = "Journal entry cannot be empty"
             isValid = false
         }
-        if (selectedEmotion.isEmpty()) {
+        if (selectedEmotion.isEmpty() || selectedEmotion == MoodType.NONE.name) {
             Toast.makeText(this, "Please select an emotion", Toast.LENGTH_SHORT).show()
             isValid = false
         }
         return isValid
     }
 
-    private fun loadTodayJournalEntry() {
+    private fun loadJournalEntryForDate(date: LocalDate) {
         val userId = auth.currentUser?.uid
 
         if (userId.isNullOrEmpty()) {
             Toast.makeText(this, "User ID not available. Please log in.", Toast.LENGTH_SHORT).show()
-            Log.e(TAG, "loadTodayJournalEntry: User ID is null or empty. Cannot load entries.")
+            Log.e(TAG, "loadJournalEntryForDate: User ID is null or empty. Cannot load entries.")
             return
         }
 
-        val calendar = Calendar.getInstance()
-        calendar.timeZone = Calendar.getInstance().timeZone // Ensure correct timezone handling
-        calendar.set(Calendar.HOUR_OF_DAY, 0)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        val startOfDay = Timestamp(calendar.time)
-
-        calendar.add(Calendar.DAY_OF_MONTH, 1)
-        val endOfDay = Timestamp(calendar.time)
-
         db.collection("journal_entries")
             .whereEqualTo("userId", userId)
-            .whereGreaterThanOrEqualTo("timestamp", startOfDay)
-            .whereLessThan("timestamp", endOfDay)
-            .limit(1) // Limit to 1 as we only expect one entry per day per user
+            .whereEqualTo("date", date.toString()) // Query using the "YYYY-MM-DD" string
+            .limit(1)
             .get()
             .addOnSuccessListener { querySnapshot ->
                 if (!querySnapshot.isEmpty) {
@@ -243,58 +251,71 @@ class NewJournalActivity : AppCompatActivity() {
                         existingJournalEntryId = document.id
                         journalTitleEditText.setText(journalEntry.title)
                         journalEntryEditText.setText(journalEntry.content)
-                        selectEmotionUI(journalEntry.emotion)
+                        selectEmotionUI(journalEntry.emotion) // Select emotion in UI
                         createJournalButton.text = "Update Journal"
-                        Toast.makeText(this, "Loaded today's journal entry", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Loaded journal entry for ${date.format(DateTimeFormatter.ofPattern("MMM dd"))}", Toast.LENGTH_SHORT).show()
                     } else {
-                        Log.e(TAG, "loadTodayJournalEntry: Failed to parse document to JournalEntry object for ID: ${document.id}")
+                        Log.e(TAG, "loadJournalEntryForDate: Failed to parse document to JournalEntry object for ID: ${document.id}")
                     }
                 } else {
+                    // No entry found for this date, reset UI for new entry
+                    existingJournalEntryId = null
+                    journalTitleEditText.text.clear()
+                    journalEntryEditText.text.clear()
+                    countChars.text = "0/300"
+                    selectedFrame?.background = null // Clear emotion selection
+                    selectedEmotion = MoodType.NONE.name // Reset selected emotion
                     createJournalButton.text = "Create Journal"
-                    // No Toast needed if no entry is found, it's the normal state for new entry
+                    Toast.makeText(this, "No journal found for this date. Create new.", Toast.LENGTH_SHORT).show()
                 }
             }
             .addOnFailureListener { e ->
-                Log.e(TAG, "loadTodayJournalEntry: Error loading journal entry: ${e.message}", e)
+                Log.e(TAG, "loadJournalEntryForDate: Error loading journal entry: ${e.message}", e)
                 Toast.makeText(this, "Error loading journal entry: ${e.message}", Toast.LENGTH_LONG).show()
+                // On error, assume new entry mode
+                existingJournalEntryId = null
+                journalTitleEditText.text.clear()
+                journalEntryEditText.text.clear()
+                countChars.text = "0/300"
+                selectedFrame?.background = null
+                selectedEmotion = MoodType.NONE.name
+                createJournalButton.text = "Create Journal"
             }
     }
 
     private fun selectEmotionUI(emotion: String) {
-        // Find all emotion frames
         val frameEmotionHappy: FrameLayout = findViewById(R.id.frameEmotionHappy)
         val frameEmotionNeutral: FrameLayout = findViewById(R.id.frameEmotionNeutral)
         val frameEmotionSad: FrameLayout = findViewById(R.id.frameEmotionSad)
         val frameEmotionAngry: FrameLayout = findViewById(R.id.frameEmotionAngry)
 
-        // Determine which frame corresponds to the loaded emotion
         val targetFrame = when (emotion) {
-            "Happy" -> frameEmotionHappy
-            "Neutral" -> frameEmotionNeutral
-            "Sad" -> frameEmotionSad
-            "Angry" -> frameEmotionAngry
+            MoodType.HAPPY.name -> frameEmotionHappy
+            MoodType.NEUTRAL.name -> frameEmotionNeutral
+            MoodType.SAD.name -> frameEmotionSad
+            MoodType.ANGRY.name -> frameEmotionAngry
             else -> null
         }
 
-        // Apply selection to the target frame if found
         targetFrame?.let {
             onEmotionSelected(it, emotion)
+        } ?: run {
+            selectedFrame?.background = null
+            selectedFrame = null
+            selectedEmotion = MoodType.NONE.name
         }
     }
 
-    // --- Function to Update User's Current Mood ---
     private fun updateUserMood(userId: String, mood: String) {
         val userDocRef = db.collection("users").document(userId)
-        val updates = hashMapOf("currentMood" to mood as Any) // Cast to Any for type safety with Map<String, Any>
+        val updates = hashMapOf("currentMood" to mood as Any)
 
         userDocRef.update(updates)
             .addOnSuccessListener {
                 Log.d(TAG, "updateUserMood: User mood updated to: $mood for user $userId")
-                // No user-facing Toast needed for this background operation
             }
             .addOnFailureListener { e ->
                 Log.e(TAG, "updateUserMood: Error updating user mood for $userId: ${e.message}", e)
-                // Log the error, but avoid a Toast unless it severely impacts UX
             }
     }
 

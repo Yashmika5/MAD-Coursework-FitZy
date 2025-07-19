@@ -2,123 +2,71 @@ package com.example.madcourseworkwellnest.data.repositories
 
 import android.util.Log
 import com.example.madcourseworkwellnest.data.models.JournalEntry
-import com.example.madcourseworkwellnest.data.models.MoodType
-import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId // Use ZoneId for converting Timestamp to LocalDate
 
 class JournalRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) {
 
-    private val TAG = "JournalRepository"
+    private val TAG = "JournalRepository" // Make sure this TAG is defined
+
     private val journalCollectionRef = firestore.collection("journal_entries")
 
-    private fun getCurrentUserId(): String? = auth.currentUser?.uid
+    fun getCurrentUserId(): String? = auth.currentUser?.uid
 
-    /**
-     * Fetches journal entries for a specific month from Firestore.
-     * @param yearMonth The YearMonth to fetch entries for.
-     * @return A list of JournalEntry objects.
-     */
-    suspend fun getJournalEntriesForMonth(yearMonth: YearMonth): List<JournalEntry> {
-        val userId = getCurrentUserId()
-        if (userId.isNullOrEmpty()) {
-            Log.w(TAG, "getJournalEntriesForMonth: No user logged in.")
-            return emptyList()
-        }
+    fun getJournalEntriesForMonth(userId: String, yearMonth: YearMonth): Flow<List<JournalEntry>> = callbackFlow {
+        val startOfMonth = LocalDate.of(yearMonth.year, yearMonth.month, 1).toString()
+        val endOfMonth = yearMonth.atEndOfMonth().toString()
 
-        // Calculate start and end Timestamps for the given month
-        val startOfMonth = yearMonth.atDay(1)
-            .atStartOfDay(ZoneId.systemDefault()) // Use systemDefault for local user time
-            .toInstant()
-            .let { Timestamp(it.epochSecond, it.nano) } // Convert to Firebase Timestamp
+        //Log.d(TAG, "Querying entries for userId: $userId, date range: $startOfMonth to $endOfMonth") // New log
 
-        val endOfMonth = yearMonth.atEndOfMonth()
-            .plusDays(1) // Go to the first day of next month
-            .atStartOfDay(ZoneId.systemDefault())
-            .toInstant()
-            .let { Timestamp(it.epochSecond, it.nano) } // Convert to Firebase Timestamp
+        val query = journalCollectionRef
+            .whereEqualTo("userId", userId)
+            .whereGreaterThanOrEqualTo("date", startOfMonth)
+            .whereLessThanOrEqualTo("date", endOfMonth)
+            .orderBy("date")
 
+        try {
+            val querySnapshot = query.get().await()
+           // Log.d(TAG, "Firestore query returned ${querySnapshot.size()} documents.") // New log
 
-        return try {
-            val querySnapshot = journalCollectionRef
-                .whereEqualTo("userId", userId)
-                .whereGreaterThanOrEqualTo("timestamp", startOfMonth)
-                .whereLessThan("timestamp", endOfMonth)
-                .orderBy("timestamp") // Order by timestamp to get them in chronological order
-                .get()
-                .await() // Await the result of the Firestore query
-
-            querySnapshot.documents.mapNotNull { document ->
-                // Firestore can directly convert to data class if field names match
+            val entries = querySnapshot.documents.mapNotNull { document ->
                 val entry = document.toObject(JournalEntry::class.java)
-                entry?.copy(id = document.id) // Ensure ID is set from document.id
+                if (entry == null) {
+                    Log.w(TAG, "Failed to deserialize document ${document.id} to JournalEntry. Raw data: ${document.data}") // New log for deserialization issues
+                }
+                entry?.copy(id = document.id) // Ensure JournalEntry has 'id: String?' property
             }
+            //Log.d(TAG, "Successfully deserialized ${entries.size} valid JournalEntry objects.") // New log
+            send(entries)
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching journal entries for month $yearMonth: ${e.message}", e)
-            emptyList()
+            send(emptyList())
         }
+
+        awaitClose { /* No listener to remove for one-time get() */ }
     }
 
-    /**
-     * Fetches a specific journal entry by its ID.
-     * @param entryId The ID of the journal entry.
-     * @return The JournalEntry object or null if not found.
-     */
-    suspend fun getJournalEntryById(entryId: String): JournalEntry? {
-        val userId = getCurrentUserId()
-        if (userId.isNullOrEmpty()) {
-            Log.w(TAG, "getJournalEntryById: No user logged in.")
-            return null
-        }
+    suspend fun getTotalJournalsForYear(userId: String, year: Int): Int {
+        val startOfYear = LocalDate.of(year, 1, 1).toString()
+        val endOfYear = LocalDate.of(year, 12, 31).toString()
 
-        return try {
-            val documentSnapshot = journalCollectionRef.document(entryId)
-                .get()
-                .await()
-
-            documentSnapshot.toObject(JournalEntry::class.java)?.copy(id = documentSnapshot.id)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching journal entry with ID $entryId: ${e.message}", e)
-            null
-        }
-    }
-
-    /**
-     * Fetches the total number of journal entries for the current year for the logged-in user.
-     * This is a more involved query as Firestore queries are limited to range on a single field.
-     * A more performant approach for large datasets might be to store a counter in a user document.
-     * For now, we'll fetch all and filter client-side.
-     * For very large datasets, consider cloud functions or denormalization.
-     */
-    suspend fun getTotalJournalsForYear(year: Int): Int {
-        val userId = getCurrentUserId()
-        if (userId.isNullOrEmpty()) {
-            Log.w(TAG, "getTotalJournalsForYear: No user logged in.")
-            return 0
-        }
-
-        // For simplicity, we'll fetch all entries for the user and filter by year.
-        // In a real app, if you only need the count, this might be inefficient.
-        // A better approach might involve a Cloud Function or maintaining a counter
-        // in a separate document (e.g., user document).
         return try {
             val querySnapshot = journalCollectionRef
                 .whereEqualTo("userId", userId)
+                .whereGreaterThanOrEqualTo("date", startOfYear)
+                .whereLessThanOrEqualTo("date", endOfYear)
                 .get()
                 .await()
-
-            querySnapshot.documents.count { document ->
-                val timestamp = document.getTimestamp("timestamp")
-                val localDate = timestamp?.toDate()?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate()
-                localDate?.year == year
-            }
+            querySnapshot.size()
         } catch (e: Exception) {
             Log.e(TAG, "Error calculating total journals for year $year: ${e.message}", e)
             0
