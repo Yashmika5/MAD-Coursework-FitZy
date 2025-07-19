@@ -12,6 +12,7 @@ import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
+import com.example.madcourseworkwellnest.EditProfileActivity
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.data.models.Goal
 import com.example.madcourseworkwellnest.data.models.User
@@ -86,6 +87,11 @@ class HomeFragment : Fragment() {
 
         btnNewEntry.setOnClickListener {
             val intent = Intent(activity, NewJournalActivity::class.java)
+            startActivity(intent)
+        }
+
+        ivProfilePic.setOnClickListener {
+            val intent = Intent(activity, EditProfileActivity::class.java)
             startActivity(intent)
         }
 

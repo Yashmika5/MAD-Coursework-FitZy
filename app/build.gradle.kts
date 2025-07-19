@@ -47,6 +47,7 @@ android {
 
 dependencies {
 
+    implementation(libs.firebase.storage.ktx)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4") // Or the latest version
 
     implementation("com.github.bumptech.glide:glide:4.12.0")
