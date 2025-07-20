@@ -4,7 +4,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -18,7 +17,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 import com.mikhaellopez.circularprogressbar.CircularProgressBar
-
+import com.example.madcourseworkwellnest.data.models.Goal // Import the Goal model
 
 class StepTrackerActivity : AppCompatActivity() {
 
@@ -35,7 +34,6 @@ class StepTrackerActivity : AppCompatActivity() {
 
     private lateinit var circularProgressBar: CircularProgressBar
 
-    // NEW: Text views for the metric cards
     private lateinit var caloriesTextView: TextView
     private lateinit var distanceTextView: TextView
     private lateinit var activeMinutesTextView: TextView
@@ -68,11 +66,9 @@ class StepTrackerActivity : AppCompatActivity() {
         backArrow = findViewById(R.id.back_arrow)
         circularProgressBar = findViewById(R.id.circular_progress_bar)
 
-        // NEW: Initialize metric card Text views
-        caloriesTextView = findViewById(R.id.calories_value_text_view) // You need to add IDs to these TextViews in XML
+        caloriesTextView = findViewById(R.id.calories_value_text_view)
         distanceTextView = findViewById(R.id.distance_value_text_view)
         activeMinutesTextView = findViewById(R.id.active_minutes_value_text_view)
-
 
         Log.d(TAG, "onCreate: UI elements initialized.")
 
@@ -101,17 +97,16 @@ class StepTrackerActivity : AppCompatActivity() {
             viewModel.resetSteps()
         }
 
-        // Observe LiveData from ViewModel
-        viewModel.currentSteps.observe(this) { steps ->
-            Log.d(TAG, "currentSteps LiveData updated: $steps")
-            stepsCountTextView.text = NumberFormat.getNumberInstance(Locale.US).format(steps)
-            updateGoalProgress(steps, viewModel.stepsGoal.value ?: 10000)
-        }
+        // NEW: Observe the single stepGoalObject
+        viewModel.stepGoalObject.observe(this) { goal ->
+            // Use safe calls (?) and Elvis operator (?:) as goal can be null
+            val currentSteps = goal?.currentProgress ?: 0
+            val totalTarget = goal?.totalTarget ?: 10000 // Default to 10000 if goal or target is null
 
-        viewModel.stepsGoal.observe(this) { goal ->
-            Log.d(TAG, "stepsGoal LiveData updated: $goal")
-            stepsGoalTextView.text = getString(R.string.steps_goal_text, NumberFormat.getNumberInstance(Locale.US).format(goal))
-            updateGoalProgress(viewModel.currentSteps.value ?: 0, goal)
+            Log.d(TAG, "stepGoalObject LiveData updated: currentProgress=${currentSteps}, totalTarget=${totalTarget}")
+            stepsCountTextView.text = NumberFormat.getNumberInstance(Locale.US).format(currentSteps)
+            stepsGoalTextView.text = getString(R.string.steps_goal_text, NumberFormat.getNumberInstance(Locale.US).format(totalTarget))
+            updateGoalProgress(currentSteps, totalTarget)
         }
 
         viewModel.isTracking.observe(this) { isTracking ->
@@ -119,15 +114,14 @@ class StepTrackerActivity : AppCompatActivity() {
             updatePauseButtonUI(isTracking)
         }
 
-        // NEW: Observe LiveData for additional metrics
+        // Observe LiveData for additional metrics (these remain unchanged)
         viewModel.burnedCalories.observe(this) { calories ->
             Log.d(TAG, "burnedCalories LiveData updated: $calories")
-            caloriesTextView.text = calories.toString() // Or use NumberFormat if you expect large numbers
+            caloriesTextView.text = calories.toString()
         }
 
         viewModel.distanceKm.observe(this) { distance ->
             Log.d(TAG, "distanceKm LiveData updated: $distance")
-            // Format to one decimal place for display
             distanceTextView.text = String.format(Locale.US, "%.1f", distance)
         }
 

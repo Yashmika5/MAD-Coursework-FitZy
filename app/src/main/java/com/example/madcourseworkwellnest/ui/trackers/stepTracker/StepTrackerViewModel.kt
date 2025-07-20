@@ -12,14 +12,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.madcourseworkwellnest.data.models.User // Make sure this import is correct and User has currentSteps: Int and lastStepsResetDate: Timestamp?
+import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.data.models.User
+import com.example.madcourseworkwellnest.data.models.Goal
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import java.text.DecimalFormat
 import java.util.Calendar
 import java.util.Date
-import java.text.DecimalFormat // Import for formatting distance
 
 class StepTrackerViewModel(application: Application) : AndroidViewModel(application), SensorEventListener {
 
@@ -28,16 +31,16 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
+    // --- LiveData for Step Tracker Metrics ---
     private val _currentSteps = MutableLiveData(0)
     val currentSteps: LiveData<Int> = _currentSteps
 
-    private val _stepsGoal = MutableLiveData(10000)
-    val stepsGoal: LiveData<Int> = _stepsGoal
+    private val _stepGoalObject = MutableLiveData<Goal?>() // Correctly nullable
+    val stepGoalObject: LiveData<Goal?> = _stepGoalObject
 
     private val _isTracking = MutableLiveData(false)
     val isTracking: LiveData<Boolean> = _isTracking
 
-    // NEW: LiveData for additional metrics
     private val _burnedCalories = MutableLiveData(0)
     val burnedCalories: LiveData<Int> = _burnedCalories
 
@@ -47,9 +50,9 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
     private val _activeMinutes = MutableLiveData(0)
     val activeMinutes: LiveData<Int> = _activeMinutes
 
+    // --- Sensor and Offset Management ---
     private var sensorManager: SensorManager? = null
     private var stepSensor: Sensor? = null
-
     private var sensorOffsetAtLastDisplayedReset: Int = 0
     private var lastRawSensorValue: Int = 0
     private var initialOffsetSyncPending: Boolean = false
@@ -57,29 +60,27 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
     private val PREFS_NAME = "StepTrackerPrefs"
     private val KEY_SENSOR_OFFSET = "sensor_offset_at_last_displayed_reset"
 
-    // To estimate distance and calories:
-    // These are average values. For more accuracy, you'd need user's weight, height, and gender.
-    // Average stride length (meters per step): For an adult, roughly 0.76 meters (2.5 feet)
-    private val AVERAGE_STRIDE_LENGTH_METERS = 0.76 // meters per step
-
-    // Calories per step: Highly variable. Roughly 0.04 - 0.05 kcal per step is often cited for average pace.
-    // This is a very rough estimate. More precise would use METs and user weight.
-    private val KCAL_PER_STEP = 0.04 // kcal per step
-
-    // Active minutes calculation:
-    // This is an arbitrary assumption, adjust as needed.
-    // Example: Every 100 steps equals roughly 1 active minute.
-    // Or, you could tie it to sensor updates over time.
+    // --- Constants for Metric Calculations ---
+    private val AVERAGE_STRIDE_LENGTH_METERS = 0.76
+    private val KCAL_PER_STEP = 0.04
     private val STEPS_PER_ACTIVE_MINUTE = 100
-
 
     init {
         Log.d(TAG, "ViewModel initialized.")
         sensorManager = application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         stepSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
+        _stepGoalObject.value = Goal(
+            id = "steps",
+            title = application.getString(R.string.step_tracker_title),
+            iconResId = R.drawable.ic_flame,
+            iconTintResId = R.color.primary_blue,
+            totalTarget = 10000,
+            unit = application.getString(R.string.steps_unit)
+        )
+
         loadSensorOffsetFromPrefs()
-        loadUserData()
+        loadUserDataAndGoals()
 
         if (stepSensor == null) {
             Log.e(TAG, "Step counter sensor not available on this device.")
@@ -101,66 +102,80 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         Log.d(TAG, "saveSensorOffsetToPrefs: Saved sensorOffsetAtLastDisplayedReset = $offset")
     }
 
-    private fun loadUserData() {
+    private fun loadUserDataAndGoals() {
         val userId = auth.currentUser?.uid
         if (userId == null) {
-            Log.e(TAG, "loadUserData: User not authenticated. Cannot load data.")
+            Log.e(TAG, "loadUserDataAndGoals: User not authenticated. Cannot load data.")
             _currentSteps.value = 0
-            _stepsGoal.value = 10000
             _burnedCalories.value = 0
             _distanceKm.value = 0.0
             _activeMinutes.value = 0
+            _stepGoalObject.value = _stepGoalObject.value?.copy(currentProgress = 0, totalTarget = 10000)
             Toast.makeText(getApplication(), "Please log in to track steps.", Toast.LENGTH_LONG).show()
             return
         }
 
-        Log.d(TAG, "Loading user data for ID: $userId")
-        db.collection("users").document(userId).get()
-            .addOnSuccessListener { document ->
-                val user = document.toObject(User::class.java)
-                if (user != null) {
-                    _stepsGoal.value = user.stepsGoal
+        viewModelScope.launch {
+            try {
+                val userDocument = db.collection("users").document(userId).get().await()
+                val user = userDocument.toObject(User::class.java)
 
-                    val lastResetDate = user.lastStepsResetDate?.toDate()
-                    val lastResetCal = Calendar.getInstance().apply { time = lastResetDate ?: Date(0) }
-                    val currentCal = Calendar.getInstance()
+                val goalDocument = db.collection("users").document(userId)
+                    .collection("goals").document("steps").get().await()
+                var loadedGoal = goalDocument.toObject(Goal::class.java)
 
-                    if (lastResetDate == null ||
-                        currentCal.get(Calendar.DAY_OF_YEAR) != lastResetCal.get(Calendar.DAY_OF_YEAR) ||
-                        currentCal.get(Calendar.YEAR) != lastResetCal.get(Calendar.YEAR)) {
-                        Log.d(TAG, "New day or first user load detected. Triggering daily reset.")
-                        resetStepsAndFirestore(0, Timestamp.now()) // Will also reset other metrics
-                    } else {
-                        _currentSteps.value = user.currentSteps
-                        // NEW: Load other metrics from User model (assuming User model has these fields)
-                        _burnedCalories.value = user.burnedCalories ?: 0
-                        _distanceKm.value = user.distanceKm ?: 0.0
-                        _activeMinutes.value = user.activeMinutes ?: 0
-
-                        Log.d(TAG, "User data loaded: currentSteps=${user.currentSteps}, stepsGoal=${user.stepsGoal}, burnedCalories=${user.burnedCalories}, distanceKm=${user.distanceKm}, activeMinutes=${user.activeMinutes}, lastReset=${lastResetDate}")
-                        initialOffsetSyncPending = true
-                    }
+                if (loadedGoal == null) {
+                    Log.d(TAG, "No 'steps' goal found in Firestore. Creating default.")
+                    val defaultGoal = _stepGoalObject.value!!.copy( // !! safe as initialized in init
+                        id = "steps",
+                        currentProgress = 0,
+                        totalTarget = user?.stepsGoal ?: 10000,
+                        isEnabled = true
+                    )
+                    db.collection("users").document(userId).collection("goals").document("steps").set(defaultGoal.toMap()).await()
+                    loadedGoal = defaultGoal
+                    Log.d(TAG, "Default 'steps' goal created and saved to Firestore.")
                 } else {
-                    Log.w(TAG, "User document not found for ID: $userId. Using default values.")
-                    Toast.makeText(getApplication(), "User profile not found. Using default goals.", Toast.LENGTH_SHORT).show()
-                    _currentSteps.value = 0
-                    _stepsGoal.value = 10000
-                    _burnedCalories.value = 0
-                    _distanceKm.value = 0.0
-                    _activeMinutes.value = 0
+                    loadedGoal = loadedGoal.copy(
+                        iconResId = _stepGoalObject.value!!.iconResId,
+                        iconTintResId = _stepGoalObject.value!!.iconTintResId,
+                        title = _stepGoalObject.value!!.title,
+                        unit = _stepGoalObject.value!!.unit
+                    )
+                    Log.d(TAG, "Loaded 'steps' goal from Firestore: ${loadedGoal.currentProgress}/${loadedGoal.totalTarget}")
+                }
+
+                _stepGoalObject.value = loadedGoal
+
+                val lastResetDate = user?.lastStepsResetDate?.toDate()
+                val lastResetCal = Calendar.getInstance().apply { time = lastResetDate ?: Date(0) }
+                val currentCal = Calendar.getInstance()
+
+                if (lastResetDate == null ||
+                    currentCal.get(Calendar.DAY_OF_YEAR) != lastResetCal.get(Calendar.DAY_OF_YEAR) ||
+                    currentCal.get(Calendar.YEAR) != lastResetCal.get(Calendar.YEAR)) {
+                    Log.d(TAG, "New day or first user load detected. Triggering daily reset.")
+                    resetStepsAndFirestore(0, Timestamp.now())
+                } else {
+                    _currentSteps.value = loadedGoal.currentProgress
+                    _burnedCalories.value = user?.burnedCalories ?: 0
+                    _distanceKm.value = user?.distanceKm ?: 0.0
+                    _activeMinutes.value = user?.activeMinutes ?: 0
+
+                    Log.d(TAG, "User and Goal data loaded: currentSteps=${_currentSteps.value}, goalTarget=${loadedGoal.totalTarget}, burnedCalories=${_burnedCalories.value}, distanceKm=${_distanceKm.value}, activeMinutes=${_activeMinutes.value}, lastReset=${lastResetDate}")
                     initialOffsetSyncPending = true
                 }
-            }
-            .addOnFailureListener { e ->
-                Log.e(TAG, "Error loading user data for ID $userId: ${e.message}", e)
-                Toast.makeText(getApplication(), "Failed to load user data: ${e.message}", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error loading user or goal data for ID $userId: ${e.message}", e)
+                Toast.makeText(getApplication(), "Failed to load data: ${e.message}", Toast.LENGTH_LONG).show()
                 _currentSteps.value = 0
-                _stepsGoal.value = 10000
                 _burnedCalories.value = 0
                 _distanceKm.value = 0.0
                 _activeMinutes.value = 0
+                _stepGoalObject.value = _stepGoalObject.value?.copy(currentProgress = 0, totalTarget = 10000)
                 initialOffsetSyncPending = true
             }
+        }
     }
 
     private fun saveMetricsToFirestore(
@@ -168,7 +183,7 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         calories: Int,
         distance: Double,
         activeMin: Int,
-        lastResetDate: Timestamp? = null // Optional for general updates, required for resets
+        lastResetDate: Timestamp? = null
     ) {
         val userId = auth.currentUser?.uid
         if (userId == null) {
@@ -176,25 +191,38 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
             return
         }
 
-        val updates = mutableMapOf<String, Any>(
-            "currentSteps" to steps,
-            "burnedCalories" to calories,
-            "distanceKm" to distance,
-            "activeMinutes" to activeMin
-        )
-        if (lastResetDate != null) {
-            updates["lastStepsResetDate"] = lastResetDate
-        }
-
         viewModelScope.launch {
-            db.collection("users").document(userId)
-                .update(updates)
-                .addOnSuccessListener {
-                    Log.v(TAG, "Metrics updated in Firestore: Steps=$steps, Calories=$calories, Distance=$distance, ActiveMin=$activeMin")
+            try {
+                val userUpdates = mutableMapOf<String, Any>(
+                    "currentSteps" to steps,
+                    "burnedCalories" to calories,
+                    "distanceKm" to distance,
+                    "activeMinutes" to activeMin
+                )
+                if (lastResetDate != null) {
+                    userUpdates["lastStepsResetDate"] = lastResetDate
                 }
-                .addOnFailureListener { e ->
-                    Log.e(TAG, "Error updating metrics in Firestore for user $userId: ${e.message}", e)
+                db.collection("users").document(userId).update(userUpdates).await()
+                Log.v(TAG, "User metrics updated in Firestore: Steps=$steps, Calories=$calories, Distance=$distance, ActiveMin=$activeMin")
+
+                val goalRef = db.collection("users").document(userId).collection("goals").document("steps")
+                val existingGoalDoc = goalRef.get().await()
+
+                if (existingGoalDoc.exists()) {
+                    goalRef.update("currentProgress", steps).await()
+                    Log.v(TAG, "Steps Goal currentProgress updated to $steps in Firestore.")
+                } else {
+                    val defaultGoal = _stepGoalObject.value!!.copy(
+                        currentProgress = steps,
+                        totalTarget = _stepGoalObject.value!!.totalTarget
+                    )
+                    goalRef.set(defaultGoal.toMap()).await()
+                    Log.v(TAG, "Steps Goal document created with currentProgress $steps in Firestore.")
                 }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating metrics or goal in Firestore for user $userId: ${e.message}", e)
+            }
         }
     }
 
@@ -205,6 +233,8 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         _distanceKm.value = 0.0
         _activeMinutes.value = 0
 
+        _stepGoalObject.value = _stepGoalObject.value?.copy(currentProgress = newSteps)
+
         val userId = auth.currentUser?.uid
         if (userId == null) {
             Log.e(TAG, "resetStepsAndFirestore: User not authenticated, cannot reset steps in Firestore.")
@@ -212,35 +242,36 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         }
 
         viewModelScope.launch {
-            // Update Firestore with all reset values
-            val updates = mapOf(
-                "currentSteps" to newSteps,
-                "burnedCalories" to 0,
-                "distanceKm" to 0.0,
-                "activeMinutes" to 0,
-                "lastStepsResetDate" to newResetDate
-            )
-            db.collection("users").document(userId)
-                .update(updates)
-                .addOnSuccessListener {
-                    Log.d(TAG, "resetStepsAndFirestore: Firestore updated (steps=$newSteps, date=$newResetDate, other metrics reset).")
+            try {
+                val userUpdates = mapOf(
+                    "currentSteps" to newSteps,
+                    "burnedCalories" to 0,
+                    "distanceKm" to 0.0,
+                    "activeMinutes" to 0,
+                    "lastStepsResetDate" to newResetDate
+                )
+                db.collection("users").document(userId).update(userUpdates).await()
+                Log.d(TAG, "resetStepsAndFirestore: User Firestore updated (steps=$newSteps, date=$newResetDate, other metrics reset).")
 
-                    // When steps are reset, the current raw sensor value becomes our new offset.
-                    // This tells the app to start counting from this point for the new daily count.
-                    sensorOffsetAtLastDisplayedReset = lastRawSensorValue
-                    saveSensorOffsetToPrefs(sensorOffsetAtLastDisplayedReset)
-                    Log.d(TAG, "resetStepsAndFirestore: New sensorOffsetAtLastDisplayedReset (set by reset): $sensorOffsetAtLastDisplayedReset")
-                    initialOffsetSyncPending = false // Offset is explicitly set by a reset, no further sync needed immediately.
+                val goalRef = db.collection("users").document(userId).collection("goals").document("steps")
+                goalRef.update("currentProgress", newSteps).await()
+                Log.d(TAG, "resetStepsAndFirestore: Steps Goal currentProgress reset to $newSteps in Firestore.")
 
-                    Toast.makeText(getApplication(), "Steps and metrics reset to 0.", Toast.LENGTH_SHORT).show()
-                }
-                .addOnFailureListener { e ->
-                    Log.e(TAG, "resetStepsAndFirestore: Error updating steps in Firestore: ${e.message}", e)
-                    Toast.makeText(getApplication(), "Failed to reset steps: ${e.message}", Toast.LENGTH_LONG).show()
-                }
+                sensorOffsetAtLastDisplayedReset = lastRawSensorValue
+                saveSensorOffsetToPrefs(sensorOffsetAtLastDisplayedReset)
+                Log.d(TAG, "resetStepsAndFirestore: New sensorOffsetAtLastDisplayedReset (set by reset): $sensorOffsetAtLastDisplayedReset")
+                initialOffsetSyncPending = false
+
+                Toast.makeText(getApplication(), "Steps and metrics reset to 0.", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e(TAG, "resetStepsAndFirestore: Error updating steps/goal in Firestore: ${e.message}", e)
+                Toast.makeText(getApplication(), "Failed to reset steps: ${e.message}", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
+    // --- Public functions for UI interaction ---
+    // VERIFIED: startTracking is defined here
     fun startTracking() {
         Log.d(TAG, "startTracking: Called. Current isTracking = ${_isTracking.value}")
         if (stepSensor != null && _isTracking.value == false) {
@@ -254,20 +285,19 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    // VERIFIED: pauseTracking is defined here
     fun pauseTracking() {
         Log.d(TAG, "pauseTracking: Called. Current isTracking = ${_isTracking.value}")
         if (_isTracking.value == true) {
             _isTracking.value = false
             sensorManager?.unregisterListener(this)
             Log.d(TAG, "pauseTracking: Sensor listener unregistered.")
-            // Steps are continuously saved to Firestore, so no special save on pause needed here.
             Toast.makeText(getApplication(), "Step tracking paused", Toast.LENGTH_SHORT).show()
         }
     }
 
     fun resetSteps() {
         Log.d(TAG, "resetSteps: User initiated reset.")
-        // User wants to reset steps to 0, so call the internal reset function
         resetStepsAndFirestore(0, Timestamp.now())
     }
 
@@ -276,7 +306,6 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
             if (it.sensor.type == Sensor.TYPE_STEP_COUNTER) {
                 val totalStepsFromSensor = it.values[0].toInt()
                 lastRawSensorValue = totalStepsFromSensor
-                Log.d(TAG, "onSensorChanged: Raw sensor value = $totalStepsFromSensor")
 
                 if (initialOffsetSyncPending) {
                     if (totalStepsFromSensor > 0) {
@@ -286,13 +315,8 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                         if (newCalculatedOffset != sensorOffsetAtLastDisplayedReset || (sensorOffsetAtLastDisplayedReset == 0 && loadedSteps == 0)) {
                             sensorOffsetAtLastDisplayedReset = newCalculatedOffset
                             saveSensorOffsetToPrefs(sensorOffsetAtLastDisplayedReset)
-                            Log.d(TAG, "onSensorChanged: Initial sensor offset synced/re-calibrated! Offset: $sensorOffsetAtLastDisplayedReset (Sensor: $totalStepsFromSensor, Loaded Steps: $loadedSteps).")
-                        } else {
-                            Log.d(TAG, "onSensorChanged: sensorOffsetAtLastDisplayedReset ($sensorOffsetAtLastDisplayedReset) already aligned. No change needed.")
                         }
                         initialOffsetSyncPending = false
-                    } else {
-                        Log.d(TAG, "onSensorChanged: Waiting for positive sensor value to sync offset.")
                     }
                 }
 
@@ -301,57 +325,47 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
 
                 if (_currentSteps.value != newCurrentSteps) {
                     _currentSteps.value = newCurrentSteps
-                    Log.d(TAG, "onSensorChanged: Calculated _currentSteps.value = $newCurrentSteps")
-                    calculateAndSetAdditionalMetrics(newCurrentSteps) // NEW: Calculate other metrics
+                    calculateAndSetAdditionalMetrics(newCurrentSteps)
+
+                    _stepGoalObject.value = _stepGoalObject.value?.copy(currentProgress = newCurrentSteps)
+
                     saveMetricsToFirestore(
                         newCurrentSteps,
                         _burnedCalories.value ?: 0,
                         _distanceKm.value ?: 0.0,
                         _activeMinutes.value ?: 0
                     )
-                } else {
-                    Log.d(TAG, "onSensorChanged: _currentSteps.value unchanged ($newCurrentSteps). Not updating Firestore.")
                 }
-                Log.d(TAG, "onSensorChanged: Final State -> totalStepsFromSensor=$totalStepsFromSensor, sensorOffsetAtLastDisplayedReset=$sensorOffsetAtLastDisplayedReset, _currentSteps.value=${_currentSteps.value}")
             }
         }
     }
 
-    // NEW: Function to calculate additional metrics
     private fun calculateAndSetAdditionalMetrics(steps: Int) {
-        // Calculate Burned Calories
         val calories = (steps * KCAL_PER_STEP).toInt()
         if (_burnedCalories.value != calories) {
             _burnedCalories.value = calories
-            Log.d(TAG, "Calculated Calories: $calories")
         }
 
-        // Calculate Distance (in Kilometers)
         val distanceMeters = steps * AVERAGE_STRIDE_LENGTH_METERS
         val distanceKilometers = distanceMeters / 1000.0
-        val df = DecimalFormat("#.#") // Format to one decimal place
-        val formattedDistance = df.format(distanceKilometers).toDoubleOrNull() ?: 0.0 // Convert back to Double
+        val df = DecimalFormat("#.#")
+        val formattedDistance = df.format(distanceKilometers).toDoubleOrNull() ?: 0.0
         if (_distanceKm.value != formattedDistance) {
             _distanceKm.value = formattedDistance
-            Log.d(TAG, "Calculated Distance: $formattedDistance KM")
         }
 
-
-        // Calculate Active Minutes
         val activeMin = (steps / STEPS_PER_ACTIVE_MINUTE)
         if (_activeMinutes.value != activeMin) {
             _activeMinutes.value = activeMin
-            Log.d(TAG, "Calculated Active Minutes: $activeMin")
         }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        Log.d(TAG, "onAccuracyChanged: Sensor=${sensor?.name}, Accuracy=$accuracy")
+        // Log if needed
     }
 
     override fun onCleared() {
         super.onCleared()
         sensorManager?.unregisterListener(this)
-        Log.d(TAG, "ViewModel onCleared: Listener unregistered.")
     }
 }
