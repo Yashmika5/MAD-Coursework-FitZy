@@ -19,6 +19,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
+import java.text.DecimalFormat // Import for formatting distance
 
 class StepTrackerViewModel(application: Application) : AndroidViewModel(application), SensorEventListener {
 
@@ -33,29 +34,43 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
     private val _stepsGoal = MutableLiveData(10000)
     val stepsGoal: LiveData<Int> = _stepsGoal
 
-    // Tracking state should default to false initially
     private val _isTracking = MutableLiveData(false)
     val isTracking: LiveData<Boolean> = _isTracking
+
+    // NEW: LiveData for additional metrics
+    private val _burnedCalories = MutableLiveData(0)
+    val burnedCalories: LiveData<Int> = _burnedCalories
+
+    private val _distanceKm = MutableLiveData(0.0)
+    val distanceKm: LiveData<Double> = _distanceKm
+
+    private val _activeMinutes = MutableLiveData(0)
+    val activeMinutes: LiveData<Int> = _activeMinutes
 
     private var sensorManager: SensorManager? = null
     private var stepSensor: Sensor? = null
 
-    // This is the CRITICAL offset for `TYPE_STEP_COUNTER`.
-    // It represents the raw sensor value that corresponds to '0' on our displayed step count.
-    // It is loaded from SharedPreferences at ViewModel init.
     private var sensorOffsetAtLastDisplayedReset: Int = 0
-
-    // To store the latest raw sensor value, used for calculating new offsets on explicit reset.
     private var lastRawSensorValue: Int = 0
+    private var initialOffsetSyncPending: Boolean = false
 
-    // Flag to ensure the initial sensor offset is correctly synced with Firestore data
-    // only once after loading or after a reset.
-    private var initialOffsetSyncPending: Boolean = false // Renamed for clarity
-
-
-    // SharedPreferences keys for the sensor offset
     private val PREFS_NAME = "StepTrackerPrefs"
     private val KEY_SENSOR_OFFSET = "sensor_offset_at_last_displayed_reset"
+
+    // To estimate distance and calories:
+    // These are average values. For more accuracy, you'd need user's weight, height, and gender.
+    // Average stride length (meters per step): For an adult, roughly 0.76 meters (2.5 feet)
+    private val AVERAGE_STRIDE_LENGTH_METERS = 0.76 // meters per step
+
+    // Calories per step: Highly variable. Roughly 0.04 - 0.05 kcal per step is often cited for average pace.
+    // This is a very rough estimate. More precise would use METs and user weight.
+    private val KCAL_PER_STEP = 0.04 // kcal per step
+
+    // Active minutes calculation:
+    // This is an arbitrary assumption, adjust as needed.
+    // Example: Every 100 steps equals roughly 1 active minute.
+    // Or, you could tie it to sensor updates over time.
+    private val STEPS_PER_ACTIVE_MINUTE = 100
 
 
     init {
@@ -63,26 +78,20 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         sensorManager = application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         stepSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
-        // Load the device-specific sensor offset from SharedPreferences first
         loadSensorOffsetFromPrefs()
-
-        // Then load user data (steps, goal, last reset date) from Firestore
-        // This will trigger a daily reset check.
         loadUserData()
 
         if (stepSensor == null) {
             Log.e(TAG, "Step counter sensor not available on this device.")
-            _isTracking.value = false // Ensure tracking is off if no sensor
+            _isTracking.value = false
             Toast.makeText(getApplication(), "Step counter sensor not available", Toast.LENGTH_LONG).show()
         }
     }
 
-    // --- SharedPreferences for Sensor Offset ---
     private fun loadSensorOffsetFromPrefs() {
         val prefs = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         sensorOffsetAtLastDisplayedReset = prefs.getInt(KEY_SENSOR_OFFSET, 0)
         Log.d(TAG, "loadSensorOffsetFromPrefs: Loaded sensorOffsetAtLastDisplayedReset = $sensorOffsetAtLastDisplayedReset")
-        // Always mark sync as pending when ViewModel starts, until onSensorChanged confirms it.
         initialOffsetSyncPending = true
     }
 
@@ -92,14 +101,15 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         Log.d(TAG, "saveSensorOffsetToPrefs: Saved sensorOffsetAtLastDisplayedReset = $offset")
     }
 
-    // --- Firestore Data Loading and Daily Reset ---
     private fun loadUserData() {
         val userId = auth.currentUser?.uid
         if (userId == null) {
             Log.e(TAG, "loadUserData: User not authenticated. Cannot load data.")
             _currentSteps.value = 0
             _stepsGoal.value = 10000
-            // _isTracking remains false by default, no auto start
+            _burnedCalories.value = 0
+            _distanceKm.value = 0.0
+            _activeMinutes.value = 0
             Toast.makeText(getApplication(), "Please log in to track steps.", Toast.LENGTH_LONG).show()
             return
         }
@@ -115,18 +125,19 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                     val lastResetCal = Calendar.getInstance().apply { time = lastResetDate ?: Date(0) }
                     val currentCal = Calendar.getInstance()
 
-                    // Check if it's a new day (or if lastResetDate was never set - first time user)
                     if (lastResetDate == null ||
                         currentCal.get(Calendar.DAY_OF_YEAR) != lastResetCal.get(Calendar.DAY_OF_YEAR) ||
                         currentCal.get(Calendar.YEAR) != lastResetCal.get(Calendar.YEAR)) {
                         Log.d(TAG, "New day or first user load detected. Triggering daily reset.")
-                        // This will also update sensorOffsetAtLastDisplayedReset
-                        resetStepsAndFirestore(0, Timestamp.now())
+                        resetStepsAndFirestore(0, Timestamp.now()) // Will also reset other metrics
                     } else {
-                        // Not a new day, load steps from Firestore
                         _currentSteps.value = user.currentSteps
-                        Log.d(TAG, "User data loaded: currentSteps=${user.currentSteps}, stepsGoal=${user.stepsGoal}, lastReset=${lastResetDate}")
-                        // Now that Firestore steps are loaded, a sensor offset sync is required on first sensor event.
+                        // NEW: Load other metrics from User model (assuming User model has these fields)
+                        _burnedCalories.value = user.burnedCalories ?: 0
+                        _distanceKm.value = user.distanceKm ?: 0.0
+                        _activeMinutes.value = user.activeMinutes ?: 0
+
+                        Log.d(TAG, "User data loaded: currentSteps=${user.currentSteps}, stepsGoal=${user.stepsGoal}, burnedCalories=${user.burnedCalories}, distanceKm=${user.distanceKm}, activeMinutes=${user.activeMinutes}, lastReset=${lastResetDate}")
                         initialOffsetSyncPending = true
                     }
                 } else {
@@ -134,7 +145,10 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                     Toast.makeText(getApplication(), "User profile not found. Using default goals.", Toast.LENGTH_SHORT).show()
                     _currentSteps.value = 0
                     _stepsGoal.value = 10000
-                    initialOffsetSyncPending = true // Also set for default steps
+                    _burnedCalories.value = 0
+                    _distanceKm.value = 0.0
+                    _activeMinutes.value = 0
+                    initialOffsetSyncPending = true
                 }
             }
             .addOnFailureListener { e ->
@@ -142,31 +156,55 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                 Toast.makeText(getApplication(), "Failed to load user data: ${e.message}", Toast.LENGTH_LONG).show()
                 _currentSteps.value = 0
                 _stepsGoal.value = 10000
-                initialOffsetSyncPending = true // Also set for default steps
+                _burnedCalories.value = 0
+                _distanceKm.value = 0.0
+                _activeMinutes.value = 0
+                initialOffsetSyncPending = true
             }
     }
 
-    private fun saveCurrentStepsToFirestore(steps: Int) {
+    private fun saveMetricsToFirestore(
+        steps: Int,
+        calories: Int,
+        distance: Double,
+        activeMin: Int,
+        lastResetDate: Timestamp? = null // Optional for general updates, required for resets
+    ) {
         val userId = auth.currentUser?.uid
         if (userId == null) {
-            Log.e(TAG, "saveCurrentStepsToFirestore: User not authenticated, cannot save steps.")
+            Log.e(TAG, "saveMetricsToFirestore: User not authenticated, cannot save metrics.")
             return
         }
+
+        val updates = mutableMapOf<String, Any>(
+            "currentSteps" to steps,
+            "burnedCalories" to calories,
+            "distanceKm" to distance,
+            "activeMinutes" to activeMin
+        )
+        if (lastResetDate != null) {
+            updates["lastStepsResetDate"] = lastResetDate
+        }
+
         viewModelScope.launch {
             db.collection("users").document(userId)
-                .update("currentSteps", steps)
+                .update(updates)
                 .addOnSuccessListener {
-                    Log.v(TAG, "Steps updated in Firestore: $steps")
+                    Log.v(TAG, "Metrics updated in Firestore: Steps=$steps, Calories=$calories, Distance=$distance, ActiveMin=$activeMin")
                 }
                 .addOnFailureListener { e ->
-                    Log.e(TAG, "Error updating steps in Firestore for user $userId: ${e.message}", e)
+                    Log.e(TAG, "Error updating metrics in Firestore for user $userId: ${e.message}", e)
                 }
         }
     }
 
-    // This function handles the actual reset logic for both UI and Firestore
-    // It's called for manual resets AND daily auto-resets.
     private fun resetStepsAndFirestore(newSteps: Int, newResetDate: Timestamp) {
+        Log.d(TAG, "resetStepsAndFirestore: Resetting all metrics to 0 for a new day/manual reset.")
+        _currentSteps.value = newSteps
+        _burnedCalories.value = 0
+        _distanceKm.value = 0.0
+        _activeMinutes.value = 0
+
         val userId = auth.currentUser?.uid
         if (userId == null) {
             Log.e(TAG, "resetStepsAndFirestore: User not authenticated, cannot reset steps in Firestore.")
@@ -174,12 +212,18 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         }
 
         viewModelScope.launch {
-            // Update Firestore
+            // Update Firestore with all reset values
+            val updates = mapOf(
+                "currentSteps" to newSteps,
+                "burnedCalories" to 0,
+                "distanceKm" to 0.0,
+                "activeMinutes" to 0,
+                "lastStepsResetDate" to newResetDate
+            )
             db.collection("users").document(userId)
-                .update("currentSteps", newSteps, "lastStepsResetDate", newResetDate)
+                .update(updates)
                 .addOnSuccessListener {
-                    Log.d(TAG, "resetStepsAndFirestore: Firestore updated (steps=$newSteps, date=$newResetDate).")
-                    _currentSteps.value = newSteps // Update LiveData after Firestore success
+                    Log.d(TAG, "resetStepsAndFirestore: Firestore updated (steps=$newSteps, date=$newResetDate, other metrics reset).")
 
                     // When steps are reset, the current raw sensor value becomes our new offset.
                     // This tells the app to start counting from this point for the new daily count.
@@ -188,7 +232,7 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                     Log.d(TAG, "resetStepsAndFirestore: New sensorOffsetAtLastDisplayedReset (set by reset): $sensorOffsetAtLastDisplayedReset")
                     initialOffsetSyncPending = false // Offset is explicitly set by a reset, no further sync needed immediately.
 
-                    Toast.makeText(getApplication(), "Steps reset to $newSteps.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(getApplication(), "Steps and metrics reset to 0.", Toast.LENGTH_SHORT).show()
                 }
                 .addOnFailureListener { e ->
                     Log.e(TAG, "resetStepsAndFirestore: Error updating steps in Firestore: ${e.message}", e)
@@ -197,7 +241,6 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    // --- Public functions for UI interaction ---
     fun startTracking() {
         Log.d(TAG, "startTracking: Called. Current isTracking = ${_isTracking.value}")
         if (stepSensor != null && _isTracking.value == false) {
@@ -228,24 +271,18 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         resetStepsAndFirestore(0, Timestamp.now())
     }
 
-    // --- SensorEventListener methods ---
     override fun onSensorChanged(event: SensorEvent?) {
         event?.let {
             if (it.sensor.type == Sensor.TYPE_STEP_COUNTER) {
                 val totalStepsFromSensor = it.values[0].toInt()
-                lastRawSensorValue = totalStepsFromSensor // Store the last raw value
+                lastRawSensorValue = totalStepsFromSensor
                 Log.d(TAG, "onSensorChanged: Raw sensor value = $totalStepsFromSensor")
 
-                // CRITICAL LOGIC: Initialize/Re-calibrate sensorOffsetAtLastDisplayedReset on the first sensor event of a session
-                // and when a sync is pending.
                 if (initialOffsetSyncPending) {
-                    if (totalStepsFromSensor > 0) { // Ensure sensor is giving meaningful data
+                    if (totalStepsFromSensor > 0) {
                         val loadedSteps = _currentSteps.value ?: 0
-                        // Calculate the offset so that (totalStepsFromSensor - offset) equals the steps loaded from Firestore.
-                        // This aligns the sensor's cumulative count with our application's current step count.
                         val newCalculatedOffset = totalStepsFromSensor - loadedSteps
 
-                        // Only update and save if it's truly different or if it's the very first time (offset was 0 and steps 0)
                         if (newCalculatedOffset != sensorOffsetAtLastDisplayedReset || (sensorOffsetAtLastDisplayedReset == 0 && loadedSteps == 0)) {
                             sensorOffsetAtLastDisplayedReset = newCalculatedOffset
                             saveSensorOffsetToPrefs(sensorOffsetAtLastDisplayedReset)
@@ -253,27 +290,58 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
                         } else {
                             Log.d(TAG, "onSensorChanged: sensorOffsetAtLastDisplayedReset ($sensorOffsetAtLastDisplayedReset) already aligned. No change needed.")
                         }
-                        initialOffsetSyncPending = false // Sync complete for this session
+                        initialOffsetSyncPending = false
                     } else {
                         Log.d(TAG, "onSensorChanged: Waiting for positive sensor value to sync offset.")
                     }
                 }
 
-                // Calculate current steps since the last displayed reset point
                 val stepsSinceLastDisplayedReset = totalStepsFromSensor - sensorOffsetAtLastDisplayedReset
-                val newCurrentSteps = stepsSinceLastDisplayedReset.coerceAtLeast(0) // Ensure it's not negative
+                val newCurrentSteps = stepsSinceLastDisplayedReset.coerceAtLeast(0)
 
-                // Only update LiveData and Firestore if the step count actually changed
                 if (_currentSteps.value != newCurrentSteps) {
                     _currentSteps.value = newCurrentSteps
                     Log.d(TAG, "onSensorChanged: Calculated _currentSteps.value = $newCurrentSteps")
-                    // Save to Firestore frequently (consider debouncing for less frequent writes if needed)
-                    saveCurrentStepsToFirestore(newCurrentSteps)
+                    calculateAndSetAdditionalMetrics(newCurrentSteps) // NEW: Calculate other metrics
+                    saveMetricsToFirestore(
+                        newCurrentSteps,
+                        _burnedCalories.value ?: 0,
+                        _distanceKm.value ?: 0.0,
+                        _activeMinutes.value ?: 0
+                    )
                 } else {
                     Log.d(TAG, "onSensorChanged: _currentSteps.value unchanged ($newCurrentSteps). Not updating Firestore.")
                 }
                 Log.d(TAG, "onSensorChanged: Final State -> totalStepsFromSensor=$totalStepsFromSensor, sensorOffsetAtLastDisplayedReset=$sensorOffsetAtLastDisplayedReset, _currentSteps.value=${_currentSteps.value}")
             }
+        }
+    }
+
+    // NEW: Function to calculate additional metrics
+    private fun calculateAndSetAdditionalMetrics(steps: Int) {
+        // Calculate Burned Calories
+        val calories = (steps * KCAL_PER_STEP).toInt()
+        if (_burnedCalories.value != calories) {
+            _burnedCalories.value = calories
+            Log.d(TAG, "Calculated Calories: $calories")
+        }
+
+        // Calculate Distance (in Kilometers)
+        val distanceMeters = steps * AVERAGE_STRIDE_LENGTH_METERS
+        val distanceKilometers = distanceMeters / 1000.0
+        val df = DecimalFormat("#.#") // Format to one decimal place
+        val formattedDistance = df.format(distanceKilometers).toDoubleOrNull() ?: 0.0 // Convert back to Double
+        if (_distanceKm.value != formattedDistance) {
+            _distanceKm.value = formattedDistance
+            Log.d(TAG, "Calculated Distance: $formattedDistance KM")
+        }
+
+
+        // Calculate Active Minutes
+        val activeMin = (steps / STEPS_PER_ACTIVE_MINUTE)
+        if (_activeMinutes.value != activeMin) {
+            _activeMinutes.value = activeMin
+            Log.d(TAG, "Calculated Active Minutes: $activeMin")
         }
     }
 
@@ -285,7 +353,5 @@ class StepTrackerViewModel(application: Application) : AndroidViewModel(applicat
         super.onCleared()
         sensorManager?.unregisterListener(this)
         Log.d(TAG, "ViewModel onCleared: Listener unregistered.")
-        // The last currentSteps value should already be in Firestore.
-        // The sensorOffsetAtLastDisplayedReset is saved when it changes (on sync or reset).
     }
 }

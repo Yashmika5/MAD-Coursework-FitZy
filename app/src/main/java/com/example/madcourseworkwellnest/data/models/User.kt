@@ -19,7 +19,11 @@ data class User(
     val isEmailVerified: Boolean = false,
     val registrationDate: Timestamp? = null,
     val currentSteps: Int = 0, // Added field for current daily steps
-    val lastStepsResetDate: Timestamp? = null // Added field to track when steps were last reset
+    val lastStepsResetDate: Timestamp? = null, // Added field to track when steps were last reset
+    // CORRECTED: Ensure commas separate all properties
+    var burnedCalories: Int = 0,
+    var distanceKm: Double = 0.0,
+    var activeMinutes: Int = 0
 ) {
     fun toMap(): Map<String, Any?> {
         return mapOf(
@@ -38,7 +42,11 @@ data class User(
             "isEmailVerified" to isEmailVerified,
             "registrationDate" to registrationDate,
             "currentSteps" to currentSteps,
-            "lastStepsResetDate" to lastStepsResetDate
+            "lastStepsResetDate" to lastStepsResetDate,
+            // NEW: Add the new fields to the map for Firestore serialization
+            "burnedCalories" to burnedCalories,
+            "distanceKm" to distanceKm,
+            "activeMinutes" to activeMinutes
         )
     }
 }

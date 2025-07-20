@@ -214,9 +214,9 @@
                             app:tint="@color/red_icon"
                             android:contentDescription="@string/calories_icon_description" />
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/calories_value_text_view" android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="337"
+                            android:text="0"
                             android:textSize="@dimen/text_size_xlarge"
                             android:textStyle="bold"
                             android:textColor="@color/text_color_primary"
@@ -252,9 +252,9 @@
                             app:tint="@color/green_icon"
                             android:contentDescription="@string/distance_icon_description" />
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/distance_value_text_view" android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="6.7"
+                            android:text="0.0"
                             android:textSize="@dimen/text_size_xlarge"
                             android:textStyle="bold"
                             android:textColor="@color/text_color_primary"
@@ -289,9 +289,9 @@
                             app:tint="@color/orange_icon"
                             android:contentDescription="@string/active_minutes_icon_description" />
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/active_minutes_value_text_view" android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="84"
+                            android:text="0"
                             android:textSize="@dimen/text_size_xlarge"
                             android:textStyle="bold"
                             android:textColor="@color/text_color_primary"

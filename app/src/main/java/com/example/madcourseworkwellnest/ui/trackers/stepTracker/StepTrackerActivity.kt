@@ -12,63 +12,68 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.example.madcourseworkwellnest.R // Make sure this R import is correct for your project
+import com.example.madcourseworkwellnest.R
 import com.google.android.material.button.MaterialButton
 import java.text.NumberFormat
 import java.util.Locale
 
-// Import the CircularProgressBar library class
 import com.mikhaellopez.circularprogressbar.CircularProgressBar
 
 
 class StepTrackerActivity : AppCompatActivity() {
 
     private val viewModel: StepTrackerViewModel by viewModels()
-    private val TAG = "StepTrackerActivity" // Define a TAG for logging
+    private val TAG = "StepTrackerActivity"
 
     private lateinit var stepsCountTextView: TextView
     private lateinit var stepsGoalTextView: TextView
     private lateinit var dailyGoalPercentageTextView: TextView
     private lateinit var stepsToGoTextView: TextView
-    private lateinit var pauseButton: MaterialButton // This button will act as Start/Pause
+    private lateinit var pauseButton: MaterialButton
     private lateinit var resetButton: MaterialButton
     private lateinit var backArrow: ImageView
 
-    // Declare the CircularProgressBar
     private lateinit var circularProgressBar: CircularProgressBar
 
-    // Permission request launcher
+    // NEW: Text views for the metric cards
+    private lateinit var caloriesTextView: TextView
+    private lateinit var distanceTextView: TextView
+    private lateinit var activeMinutesTextView: TextView
+
     private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
             if (isGranted) {
                 Log.d(TAG, "ACTIVITY_RECOGNITION permission granted.")
                 Toast.makeText(this, "Permission granted! Tap 'Start' to begin tracking.", Toast.LENGTH_SHORT).show()
-                // Do NOT call viewModel.startTracking() here. User must tap the button.
             } else {
                 Log.w(TAG, "ACTIVITY_RECOGNITION permission denied.")
                 Toast.makeText(this, "Permission denied. Step counter may not work.", Toast.LENGTH_LONG).show()
-                // Disable tracking-related UI elements if permission is crucial
-                pauseButton.isEnabled = false // Disable the start/pause button
-                resetButton.isEnabled = false // Disable the reset button
+                pauseButton.isEnabled = false
+                resetButton.isEnabled = false
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d(TAG, "onCreate: Activity started.")
-        setContentView(R.layout.activity_steptracker) // Ensure this XML layout name is correct
+        setContentView(R.layout.activity_steptracker)
 
         // Initialize UI elements
         stepsCountTextView = findViewById(R.id.steps_count)
         stepsGoalTextView = findViewById(R.id.steps_goal)
         dailyGoalPercentageTextView = findViewById(R.id.daily_goal_percentage)
         stepsToGoTextView = findViewById(R.id.steps_to_go)
-        pauseButton = findViewById(R.id.pause_button) // This will be used for Start/Pause
+        pauseButton = findViewById(R.id.pause_button)
         resetButton = findViewById(R.id.reset_button)
         backArrow = findViewById(R.id.back_arrow)
-        circularProgressBar = findViewById(R.id.circular_progress_bar) // Initialize it here
+        circularProgressBar = findViewById(R.id.circular_progress_bar)
 
-        // Log successful initialization of UI elements
+        // NEW: Initialize metric card Text views
+        caloriesTextView = findViewById(R.id.calories_value_text_view) // You need to add IDs to these TextViews in XML
+        distanceTextView = findViewById(R.id.distance_value_text_view)
+        activeMinutesTextView = findViewById(R.id.active_minutes_value_text_view)
+
+
         Log.d(TAG, "onCreate: UI elements initialized.")
 
         // Set up click listeners
@@ -82,13 +87,9 @@ class StepTrackerActivity : AppCompatActivity() {
             if (viewModel.isTracking.value == true) {
                 viewModel.pauseTracking()
             } else {
-                // Before starting, always check/request permission
                 if (checkActivityRecognitionPermission()) {
-                    // Permission is granted, proceed to start tracking
                     viewModel.startTracking()
                 } else {
-                    // Permission request has been launched by checkActivityRecognitionPermission()
-                    // User will grant permission, then they can tap 'Start' again.
                     Log.d(TAG, "Permission not granted, requesting for start action.")
                     Toast.makeText(this, "Please grant Activity Recognition permission to start.", Toast.LENGTH_SHORT).show()
                 }
@@ -118,25 +119,39 @@ class StepTrackerActivity : AppCompatActivity() {
             updatePauseButtonUI(isTracking)
         }
 
-        // Initial permission check when activity starts
-        // This will request permission if needed, but WON'T AUTO-START tracking.
+        // NEW: Observe LiveData for additional metrics
+        viewModel.burnedCalories.observe(this) { calories ->
+            Log.d(TAG, "burnedCalories LiveData updated: $calories")
+            caloriesTextView.text = calories.toString() // Or use NumberFormat if you expect large numbers
+        }
+
+        viewModel.distanceKm.observe(this) { distance ->
+            Log.d(TAG, "distanceKm LiveData updated: $distance")
+            // Format to one decimal place for display
+            distanceTextView.text = String.format(Locale.US, "%.1f", distance)
+        }
+
+        viewModel.activeMinutes.observe(this) { minutes ->
+            Log.d(TAG, "activeMinutes LiveData updated: $minutes")
+            activeMinutesTextView.text = minutes.toString()
+        }
+
         Log.d(TAG, "Performing initial permission check on Activity onCreate.")
         checkActivityRecognitionPermission()
     }
 
     private fun checkActivityRecognitionPermission(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { // Android 10 (API 29) and above
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACTIVITY_RECOGNITION)
                 != PackageManager.PERMISSION_GRANTED
             ) {
                 Log.d(TAG, "Requesting ACTIVITY_RECOGNITION permission...")
                 requestPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
-                return false // Permission not yet granted, request initiated
+                return false
             }
         }
-        // For older Android versions or if permission is already granted
         Log.d(TAG, "ACTIVITY_RECOGNITION permission already granted or not required for this API level.")
-        return true // Permission is granted or not needed
+        return true
     }
 
     private fun updatePauseButtonUI(isTracking: Boolean) {
@@ -158,17 +173,8 @@ class StepTrackerActivity : AppCompatActivity() {
         val stepsToGo = (stepsGoal - currentSteps).coerceAtLeast(0)
         stepsToGoTextView.text = getString(R.string.steps_to_go_text, NumberFormat.getNumberInstance(Locale.US).format(stepsToGo))
 
-        circularProgressBar.setProgressWithAnimation(percentage, 800) // Animate over 800 milliseconds
+        circularProgressBar.setProgressWithAnimation(percentage, 800)
 
         Log.d(TAG, "Goal progress updated: Current=$currentSteps, Goal=$stepsGoal, Percentage=${percentage.toInt()}%, ToGo=$stepsToGo")
     }
-
-    // You might need these string resources in your strings.xml
-    /*
-    <string name="steps_goal_text">Goal: %s</string>
-    <string name="daily_goal_percentage_text">%d%% of daily goal</string>
-    <string name="steps_to_go_text">%s steps to go</string>
-    <string name="pause_button_text">Pause Tracking</string>
-    <string name="start_button_text">Start Tracking</string>
-    */
 }
