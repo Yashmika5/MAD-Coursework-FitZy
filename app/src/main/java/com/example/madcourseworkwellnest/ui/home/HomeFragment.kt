@@ -9,8 +9,10 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Button
+import android.widget.LinearLayout // Import LinearLayout for the container
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider // Import ViewModelProvider
 import com.bumptech.glide.Glide
 import com.example.madcourseworkwellnest.EditProfileActivity
 import com.example.madcourseworkwellnest.R
@@ -29,6 +31,8 @@ import java.util.*
 
 import com.example.madcourseworkwellnest.data.models.JournalEntry
 import com.google.firebase.Timestamp
+import com.example.madcourseworkwellnest.ui.home.MoodHistoryViewModel // Import your MoodHistoryViewModel
+import com.example.madcourseworkwellnest.ui.moodJournal.MoodJournalHistoryActivity
 
 class HomeFragment : Fragment() {
 
@@ -42,6 +46,10 @@ class HomeFragment : Fragment() {
     private lateinit var moodIcon: ImageView
     private lateinit var tvViewAll: TextView
     private lateinit var btnNewEntry: Button
+
+    // UI elements for the mood history section (New)
+    private lateinit var moodHistoryContainer: LinearLayout
+    private lateinit var moodHistoryViewModel: MoodHistoryViewModel
 
 
     // UI elements for the wellness cards (Step, Water, Sleep)
@@ -61,6 +69,7 @@ class HomeFragment : Fragment() {
         db = Firebase.firestore
         auth = FirebaseAuth.getInstance()
 
+        // Initialize UI elements from the existing HomeFragment layout
         tvDate = view.findViewById(R.id.tv_date)
         tvName = view.findViewById(R.id.tv_name)
         ivProfilePic = view.findViewById(R.id.iv_profile_pic)
@@ -69,21 +78,26 @@ class HomeFragment : Fragment() {
         tvMood = view.findViewById(R.id.tvMood)
         moodIcon = view.findViewById(R.id.mood_icon)
         tvViewAll = view.findViewById(R.id.tv_view_all)
+        btnNewEntry = view.findViewById(R.id.btn_new_entry) // Make sure this is initialized
 
         wellnessStepsCard = view.findViewById(R.id.wellness_steps)
         wellnessWaterCard = view.findViewById(R.id.wellness_water)
         wellnessSleepCard = view.findViewById(R.id.wellness_sleep)
 
+        // Initialize Mood History related elements
+        moodHistoryContainer = view.findViewById(R.id.moodHistoryContainer) // Initialize the container
+        moodHistoryViewModel = ViewModelProvider(this).get(MoodHistoryViewModel::class.java) // Initialize ViewModel
+
+        // Call existing data fetching and setup methods
         fetchUserData()
         setupMoodIconListeners(view)
 
+        // Set up listeners for existing elements
         tvViewAll.setOnClickListener {
             (activity as? HomeContainerActivity)?.let {
                 it.loadFragment(MyGoalsFragment())
             }
         }
-
-        btnNewEntry = view.findViewById(R.id.btn_new_entry)
 
         btnNewEntry.setOnClickListener {
             val intent = Intent(activity, NewJournalActivity::class.java)
@@ -95,7 +109,21 @@ class HomeFragment : Fragment() {
             startActivity(intent)
         }
 
+        // Fetch wellness data
         fetchWellnessDataForCards()
+
+        // Observe the mood history LiveData (NEW)
+        moodHistoryViewModel.last7DaysMoods.observe(viewLifecycleOwner) { journalEntries ->
+            displayMoodHistory(journalEntries)
+        }
+
+        // Listener for "More Options" in Mood History (Optional, if you want it to navigate somewhere)
+        view.findViewById<ImageView>(R.id.iv_mood_history_more).setOnClickListener {
+            val intent = Intent(activity, MoodJournalHistoryActivity::class.java) // Assuming you have MoodJournalHistoryActivity
+            startActivity(intent)
+            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        }
+
 
         return view
     }
@@ -117,7 +145,7 @@ class HomeFragment : Fragment() {
                 }
             }
             .addOnFailureListener { exception ->
-                android.util.Log.e("HomeFragment", "Error fetching user data: ${exception.message}")
+                Log.e("HomeFragment", "Error fetching user data: ${exception.message}")
             }
     }
 
@@ -134,9 +162,15 @@ class HomeFragment : Fragment() {
             ivProfilePic.setImageResource(R.drawable.defaultpfp)
         }
 
-        ivNotification.text = user.notificationCount.toString()
+        // Notification count visibility
+        if (user.notificationCount > 0) {
+            ivNotification.text = user.notificationCount.toString()
+            ivNotification.visibility = View.VISIBLE
+        } else {
+            ivNotification.visibility = View.GONE
+        }
 
-        // --- MODIFIED LINE HERE ---
+
         // Convert the mood string (e.g., "HAPPY") to title case (e.g., "Happy") for display
         tvMood.text = user.currentMood.toLowerCase(Locale.getDefault())
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
@@ -152,17 +186,18 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupMoodIconListeners(view: View) {
+        // These are the mood icons within the "How's Your Mood Today?" card
         view.findViewById<ImageView>(R.id.iv_happy).setOnClickListener {
-            updateMood("HAPPY") // Keep passing uppercase to match MoodType enum values and Firestore storage
+            updateMood("HAPPY")
         }
         view.findViewById<ImageView>(R.id.iv_neutral).setOnClickListener {
-            updateMood("NEUTRAL") // Keep passing uppercase
+            updateMood("NEUTRAL")
         }
         view.findViewById<ImageView>(R.id.iv_sad).setOnClickListener {
-            updateMood("SAD") // Keep passing uppercase
+            updateMood("SAD")
         }
         view.findViewById<ImageView>(R.id.iv_angry).setOnClickListener {
-            updateMood("ANGRY") // Keep passing uppercase
+            updateMood("ANGRY")
         }
     }
 
@@ -177,14 +212,17 @@ class HomeFragment : Fragment() {
             .update("currentMood", mood)
             .addOnSuccessListener {
                 Log.d("HomeFragment", "User's currentMood updated to: $mood")
-                fetchUserData()
+                // No need to call fetchUserData() here, as updateMood is also triggered by currentMood changes
+                // The update to the user document will eventually trigger the listener if setup or fetch again
+                // For immediate UI update, you can manually set it or rely on onResume() or LiveData
+                updateHeaderAndMoodUI(User(currentMood = mood)) // Simplified update for immediate feedback
             }
             .addOnFailureListener { exception ->
                 Log.e("HomeFragment", "Error updating user's currentMood: ${exception.message}", exception)
             }
 
         val todayDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        val journalEntriesRef = db.collection("journal_entries")
+        val journalEntriesRef = db.collection("journalEntries") // Make sure this collection name is correct (was "journal_entries" in old code)
 
         journalEntriesRef
             .whereEqualTo("userId", userId)
@@ -197,6 +235,7 @@ class HomeFragment : Fragment() {
                         .update("emotion", mood)
                         .addOnSuccessListener {
                             Log.d("HomeFragment", "Existing journal entry for $todayDate updated with mood: $mood (ID: ${document.id})")
+                            moodHistoryViewModel.fetchLast7DaysMoods() // Refresh history after update
                         }
                         .addOnFailureListener { e ->
                             Log.e("HomeFragment", "Error updating existing journal entry for $todayDate: ${e.message}", e)
@@ -204,15 +243,16 @@ class HomeFragment : Fragment() {
                 } else {
                     val newJournalEntry = JournalEntry(
                         userId = userId,
-                        content = "",
+                        content = "", // New mood entries typically start with empty content
                         date = todayDate,
-                        title = "Daily Mood Check",
+                        title = "Daily Mood Check", // Default title
                         emotion = mood,
                         timestamp = Timestamp.now()
                     )
                     journalEntriesRef.add(newJournalEntry)
                         .addOnSuccessListener { documentReference ->
                             Log.d("HomeFragment", "New journal entry created for $todayDate with mood: $mood (ID: ${documentReference.id})")
+                            moodHistoryViewModel.fetchLast7DaysMoods() // Refresh history after new entry
                         }
                         .addOnFailureListener { e ->
                             Log.e("HomeFragment", "Error creating new journal entry for $todayDate: ${e.message}", e)
@@ -224,17 +264,18 @@ class HomeFragment : Fragment() {
             }
     }
 
+
     private fun fetchWellnessDataForCards() {
         val userId = auth.currentUser?.uid
         if (userId == null) {
-            android.util.Log.e("HomeFragment", "User not logged in to fetch wellness data for cards. Cannot proceed.")
+            Log.e("HomeFragment", "User not logged in to fetch wellness data for cards. Cannot proceed.")
             wellnessStepsCard.visibility = View.GONE
             wellnessWaterCard.visibility = View.GONE
             wellnessSleepCard.visibility = View.GONE
             return
         }
 
-        android.util.Log.d("HomeFragment", "Fetching wellness data for cards for user: $userId")
+        Log.d("HomeFragment", "Fetching wellness data for cards for user: $userId")
         fetchSingleWellnessItem(userId, "steps", wellnessStepsCard)
         fetchSingleWellnessItem(userId, "water", wellnessWaterCard)
         fetchSingleWellnessItem(userId, "sleep", wellnessSleepCard)
@@ -250,20 +291,20 @@ class HomeFragment : Fragment() {
                 if (documentSnapshot.exists()) {
                     val goal = documentSnapshot.toObject(Goal::class.java)
                     if (goal != null && goal.isEnabled) {
-                        android.util.Log.d("HomeFragment", "Successfully fetched and parsed $goalId data: $goal")
+                        Log.d("HomeFragment", "Successfully fetched and parsed $goalId data: $goal")
                         updateWellnessCardUI(cardView, goal)
                         cardView.visibility = View.VISIBLE
                     } else {
-                        android.util.Log.d("HomeFragment", "Wellness item '$goalId' not found or is not enabled for user $userId. Hiding card.")
+                        Log.d("HomeFragment", "Wellness item '$goalId' not found or is not enabled for user $userId. Hiding card.")
                         cardView.visibility = View.GONE
                     }
                 } else {
-                    android.util.Log.d("HomeFragment", "Document for wellness item '$goalId' does not exist in Firestore for user $userId. Hiding card.")
+                    Log.d("HomeFragment", "Document for wellness item '$goalId' does not exist in Firestore for user $userId. Hiding card.")
                     cardView.visibility = View.GONE
                 }
             }
             .addOnFailureListener { e ->
-                android.util.Log.e("HomeFragment", "Error fetching wellness data for '$goalId': ${e.message}", e)
+                Log.e("HomeFragment", "Error fetching wellness data for '$goalId': ${e.message}", e)
                 cardView.visibility = View.GONE
             }
     }
@@ -316,9 +357,42 @@ class HomeFragment : Fragment() {
         tvWellnessValue.text = "${goal.currentProgress}/${goal.totalTarget} ${goal.unit}"
     }
 
+    // NEW: Function to display mood history
+    private fun displayMoodHistory(entries: List<JournalEntry>) {
+        moodHistoryContainer.removeAllViews() // Clear existing views before adding new ones
+
+        val calendar = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("EEE", Locale.getDefault()) // "Mon", "Tue"
+        val fullDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) // For matching with JournalEntry.date
+
+        val dailyMoodsMap = entries.associateBy { it.date } // Map entries by date for quick lookup
+
+        for (i in 6 downTo 0) { // Loop for the last 7 days (6 days ago to today)
+            calendar.time = Calendar.getInstance().time // Reset calendar to current time
+            calendar.add(Calendar.DAY_OF_YEAR, -i)
+            val dayOfWeek = dateFormat.format(calendar.time) // e.g., "Mon"
+            val dateForLookup = fullDateFormat.format(calendar.time) // e.g., "2025-07-15"
+
+            val moodEntryForDay = dailyMoodsMap[dateForLookup]
+
+            val moodView = LayoutInflater.from(context).inflate(R.layout.item_mood_history, moodHistoryContainer, false)
+            val ivMoodEmoji: ImageView = moodView.findViewById(R.id.iv_mood_emoji) // Correct ID from item_mood_history.xml
+            val tvDay: TextView = moodView.findViewById(R.id.tv_mood_day) // Correct ID from item_mood_history.xml
+
+            tvDay.text = dayOfWeek
+
+            val moodType = moodEntryForDay?.emotion
+            val drawableResId = moodHistoryViewModel.getMoodEmojiDrawable(moodType)
+            ivMoodEmoji.setImageResource(drawableResId)
+
+            moodHistoryContainer.addView(moodView)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         fetchUserData()
         fetchWellnessDataForCards()
+        moodHistoryViewModel.fetchLast7DaysMoods() // Refresh mood history when fragment resumes
     }
 }

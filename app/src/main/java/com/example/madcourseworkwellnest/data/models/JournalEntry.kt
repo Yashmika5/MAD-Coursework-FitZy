@@ -4,7 +4,7 @@ package com.example.madcourseworkwellnest.data.models
 import com.google.firebase.Timestamp
 
 data class JournalEntry(
-    val id: String = "",
+    var id: String = "",
     val userId: String = "",
     val date: String = "", // Make sure this is present and used
     val title: String = "",
