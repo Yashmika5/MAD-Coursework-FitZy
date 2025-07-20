@@ -52,7 +52,8 @@
         app:layout_constraintTop_toBottomOf="@id/top_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" android:fillViewport="true">
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -66,11 +67,16 @@
                 android:layout_marginTop="@dimen/margin_large"
                 android:layout_marginHorizontal="@dimen/margin_xlarge">
 
-                <View
-                    android:id="@+id/outer_circle_bg"
+                <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                    android:id="@+id/circular_progress_bar"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:background="@drawable/circle_light_blue_bg"
+                    app:cpb_background_progressbar_color="@color/light_gray_circle"
+                    app:cpb_background_progressbar_width="16dp"
+                    app:cpb_progressbar_color="@color/primary_blue"
+                    app:cpb_progressbar_width="25dp"
+                    app:cpb_progress="0"
+                    app:cpb_round_border="true"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -83,10 +89,10 @@
                     android:layout_height="0dp"
                     android:background="@drawable/circle_white_bg"
                     app:layout_constraintDimensionRatio="1:1"
-                    app:layout_constraintTop_toTopOf="@id/outer_circle_bg"
-                    app:layout_constraintBottom_toBottomOf="@id/outer_circle_bg"
-                    app:layout_constraintStart_toStartOf="@id/outer_circle_bg"
-                    app:layout_constraintEnd_toEndOf="@id/outer_circle_bg"
+                    app:layout_constraintTop_toTopOf="@id/circular_progress_bar"
+                    app:layout_constraintBottom_toBottomOf="@id/circular_progress_bar"
+                    app:layout_constraintStart_toStartOf="@id/circular_progress_bar"
+                    app:layout_constraintEnd_toEndOf="@id/circular_progress_bar"
                     app:layout_constraintWidth_percent="0.75" />
 
                 <TextView
@@ -299,8 +305,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-
-
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
