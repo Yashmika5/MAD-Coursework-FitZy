@@ -1,5 +1,6 @@
 package com.example.madcourseworkwellnest.meditation
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Bundle
@@ -15,10 +16,11 @@ import com.airbnb.lottie.LottieAnimationView
 import com.example.madcourseworkwellnest.R
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.slider.Slider
-import com.google.firebase.auth.FirebaseAuth // Still good to have for general context, though not used for Firestore here
+import com.google.android.material.button.MaterialButton
 import java.util.Locale
 
-class MeditatingActivity : AppCompatActivity() {
+// MeditatingActivity now implements the listener interface
+class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomSheet.LeaveConfirmationListener {
 
     private lateinit var backButton: ImageView
     private lateinit var volumeIcon: ImageView
@@ -31,7 +33,7 @@ class MeditatingActivity : AppCompatActivity() {
     private lateinit var meditationProgressSlider: Slider
     private lateinit var currentTimeText: TextView
     private lateinit var totalTimeText: TextView
-    private lateinit var leaveButton: com.google.android.material.button.MaterialButton // Use MaterialButton
+    private lateinit var leaveButton: MaterialButton
 
     private var mediaPlayer: MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -61,8 +63,8 @@ class MeditatingActivity : AppCompatActivity() {
 
         // Set listeners
         backButton.setOnClickListener {
-            // Handle back press - maybe show a confirmation dialog
-            onBackPressedDispatcher.onBackPressed()
+            // Show confirmation bottom sheet instead of directly exiting
+            showLeaveConfirmationBottomSheet()
         }
 
         volumeIcon.setOnClickListener {
@@ -82,15 +84,15 @@ class MeditatingActivity : AppCompatActivity() {
         }
 
         leaveButton.setOnClickListener {
-            // End the meditation session and navigate to completion screen
-            completeMeditationSession(isFinishedNaturally = false)
+            // Show confirmation bottom sheet instead of directly exiting
+            showLeaveConfirmationBottomSheet()
         }
 
         // Initialize MediaPlayer
         mediaPlayer = MediaPlayer.create(this, R.raw.meditation_bg) // Make sure you have 'meditation_bg.mp3' in res/raw/
         mediaPlayer?.setOnCompletionListener {
             Log.d(TAG, "Meditation audio completed.")
-            completeMeditationSession(isFinishedNaturally = true)
+            completeMeditationSession(isFinishedNaturally = true) // This still completes naturally
         }
 
         // Set total duration for slider and text
@@ -107,9 +109,8 @@ class MeditatingActivity : AppCompatActivity() {
         // Start playback automatically (or you can add a separate play button)
         startPlayback()
 
-        // --- NEW: Receive data from MeditationAreaActivity ---
+        // Receive data from MeditationAreaActivity
         val meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1) // Default to 1 if not passed
-        // --- END NEW ---
 
         // Update UI dynamically using the received data
         meditatingDayText.text = "Day $meditationDayCount" // Now uses the actual day count
@@ -180,36 +181,66 @@ class MeditatingActivity : AppCompatActivity() {
         return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
+    // This function is now called when the user confirms leaving
     private fun completeMeditationSession(isFinishedNaturally: Boolean) {
-        mediaPlayer?.stop()
-        mediaPlayer?.release()
-        mediaPlayer = null
-        handler.removeCallbacks(updateProgressRunnable)
+        // Ensure media player is stopped and released only once
+        if (mediaPlayer != null) {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+            mediaPlayer = null
+            handler.removeCallbacks(updateProgressRunnable)
+            Log.d(TAG, "Meditation media player released.")
+        }
 
-        val intent = Intent(this, MeditatingCompleteActivity::class.java)
-        // Pass duration for logging/display if needed
+
         val finalDurationMinutes = (currentProgressMillis / (1000 * 60)).coerceAtLeast(1) // At least 1 minute
-        intent.putExtra("MEDITATION_DURATION_MINUTES", finalDurationMinutes)
-        intent.putExtra("IS_COMPLETED_NATURALLY", isFinishedNaturally)
-        startActivity(intent)
-        finish() // Close this activity
+
+        val meditationCompleteBottomSheet = MeditationCompleteBottomSheet.newInstance(
+            durationMinutes = finalDurationMinutes,
+            isCompletedNaturally = isFinishedNaturally,
+            meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1) // Pass the day count received
+        )
+        meditationCompleteBottomSheet.show(supportFragmentManager, "MeditationCompleteBottomSheet")
+
+        // No finish() here, MeditatingActivity stays active behind the bottom sheet
         Log.d(TAG, "Meditation session ended. Duration: ${finalDurationMinutes} minutes. Naturally completed: $isFinishedNaturally")
+    }
+
+    // Function to show the confirmation bottom sheet
+    private fun showLeaveConfirmationBottomSheet() {
+        val leaveBottomSheet = MeditationLeaveConfirmBottomSheet()
+        leaveBottomSheet.show(supportFragmentManager, "MeditationLeaveConfirmBottomSheet")
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        // Ensure media player is fully released on activity destruction
         mediaPlayer?.release()
         mediaPlayer = null
         handler.removeCallbacks(updateProgressRunnable)
         Log.d(TAG, "MeditatingActivity destroyed. Media player released.")
     }
 
+    @SuppressLint("MissingSuperCall")
     override fun onBackPressed() {
-        // Handle back button press during meditation
-        // It's good practice to ask for confirmation before leaving
-        // For simplicity, let's just complete the session as 'not naturally finished'
-        Toast.makeText(this, "Leaving meditation session.", Toast.LENGTH_SHORT).show()
+        // When back button is pressed, show the leave confirmation
+        showLeaveConfirmationBottomSheet()
+        // Do NOT call super.onBackPressed() here, as we are handling the back press ourselves.
+    }
+
+    // --- Implementation of LeaveConfirmationListener ---
+    override fun onConfirmLeave() {
+        // User confirmed leaving, now proceed to the completion screen (not naturally finished)
         completeMeditationSession(isFinishedNaturally = false)
-        super.onBackPressed()
+    }
+
+    override fun onCancelLeave() {
+        // User cancelled leaving, do nothing (bottom sheet is already dismissed)
+        Toast.makeText(this, "Resuming meditation...", Toast.LENGTH_SHORT).show()
+        Log.d(TAG, "Meditation resumed after cancellation.")
+        // You might want to ensure playback resumes if it was paused before showing the dialog
+        if (!isPlaying) {
+            togglePlayPause() // Resume playback if it was paused
+        }
     }
 }
