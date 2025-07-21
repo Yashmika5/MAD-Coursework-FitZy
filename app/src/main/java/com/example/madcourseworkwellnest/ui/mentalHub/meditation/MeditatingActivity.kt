@@ -38,6 +38,7 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
     private var mediaPlayer: MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private var isPlaying = false
+    private var isMuted = false // NEW: State variable for mute/unmute
     private var meditationDurationMillis: Int = 10 * 60 * 1000 // Default 10 minutes (in milliseconds)
     private var currentProgressMillis: Int = 0
 
@@ -63,12 +64,11 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
 
         // Set listeners
         backButton.setOnClickListener {
-            // Show confirmation bottom sheet instead of directly exiting
             showLeaveConfirmationBottomSheet()
         }
 
         volumeIcon.setOnClickListener {
-            toggleVolume()
+            toggleVolume() // Now calls the updated function
         }
 
         playPauseFab.setOnClickListener {
@@ -84,7 +84,6 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
         }
 
         leaveButton.setOnClickListener {
-            // Show confirmation bottom sheet instead of directly exiting
             showLeaveConfirmationBottomSheet()
         }
 
@@ -92,11 +91,11 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
         mediaPlayer = MediaPlayer.create(this, R.raw.meditation_bg) // Make sure you have 'meditation_bg.mp3' in res/raw/
         mediaPlayer?.setOnCompletionListener {
             Log.d(TAG, "Meditation audio completed.")
-            completeMeditationSession(isFinishedNaturally = true) // This still completes naturally
+            completeMeditationSession(isFinishedNaturally = true)
         }
 
         // Set total duration for slider and text
-        meditationDurationMillis = mediaPlayer?.duration ?: (10 * 60 * 1000) // Fallback to 10 mins if audio not loaded
+        meditationDurationMillis = mediaPlayer?.duration ?: (10 * 60 * 1000)
         totalTimeText.text = formatTime(meditationDurationMillis)
         meditationProgressSlider.valueTo = meditationDurationMillis.toFloat()
 
@@ -106,15 +105,15 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
             }
         }
 
-        // Start playback automatically (or you can add a separate play button)
+        // Start playback automatically
         startPlayback()
 
         // Receive data from MeditationAreaActivity
-        val meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1) // Default to 1 if not passed
+        val meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1)
 
         // Update UI dynamically using the received data
-        meditatingDayText.text = "Day $meditationDayCount" // Now uses the actual day count
-        meditatingNewBeginningText.text = "Focus on your breath." // Keep this as a static meditation prompt
+        meditatingDayText.text = "Day $meditationDayCount"
+        meditatingNewBeginningText.text = "Focus on your breath."
 
         // Start updating progress
         updateProgressRunnable.run()
@@ -140,11 +139,27 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
         isPlaying = !isPlaying
     }
 
+    // NEW: Implemented toggleVolume function
     private fun toggleVolume() {
-        // Implement volume control or mute/unmute
-        // For simplicity, let's just show a toast
-        Toast.makeText(this, "Volume control not yet implemented.", Toast.LENGTH_SHORT).show()
-        Log.d(TAG, "Volume icon clicked.")
+        mediaPlayer?.let { player ->
+            if (isMuted) {
+                // Unmute: set volume to full (1.0f)
+                player.setVolume(1.0f, 1.0f)
+                volumeIcon.setImageResource(R.drawable.ic_volume) // NEW ICON: Volume on
+                //Toast.makeText(this, "Volume On", Toast.LENGTH_SHORT).show()
+                //Log.d(TAG, "Volume unmuted.")
+            } else {
+                // Mute: set volume to zero (0.0f)
+                player.setVolume(0.0f, 0.0f)
+                volumeIcon.setImageResource(R.drawable.ic_volume_off) // NEW ICON: Volume off
+                //Toast.makeText(this, "Volume Off", Toast.LENGTH_SHORT).show()
+                //Log.d(TAG, "Volume muted.")
+            }
+            isMuted = !isMuted // Toggle the muted state
+        } ?: run {
+            Toast.makeText(this, "Audio not ready.", Toast.LENGTH_SHORT).show()
+            Log.w(TAG, "Attempted to toggle volume, but media player is null.")
+        }
     }
 
     private fun seekBackward(milliseconds: Int) {
@@ -169,7 +184,6 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
                 currentProgressMillis = it.currentPosition
                 meditationProgressSlider.value = currentProgressMillis.toFloat()
                 currentTimeText.text = formatTime(currentProgressMillis)
-                // Schedule next update
                 handler.postDelayed(this, 1000) // Update every second
             }
         }
@@ -181,9 +195,7 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
         return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
-    // This function is now called when the user confirms leaving
     private fun completeMeditationSession(isFinishedNaturally: Boolean) {
-        // Ensure media player is stopped and released only once
         if (mediaPlayer != null) {
             mediaPlayer?.stop()
             mediaPlayer?.release()
@@ -192,21 +204,18 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
             Log.d(TAG, "Meditation media player released.")
         }
 
-
-        val finalDurationMinutes = (currentProgressMillis / (1000 * 60)).coerceAtLeast(1) // At least 1 minute
+        val finalDurationMinutes = (currentProgressMillis / (1000 * 60)).coerceAtLeast(1)
 
         val meditationCompleteBottomSheet = MeditationCompleteBottomSheet.newInstance(
             durationMinutes = finalDurationMinutes,
             isCompletedNaturally = isFinishedNaturally,
-            meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1) // Pass the day count received
+            meditationDayCount = intent.getIntExtra("MEDITATION_DAY_COUNT", 1)
         )
         meditationCompleteBottomSheet.show(supportFragmentManager, "MeditationCompleteBottomSheet")
 
-        // No finish() here, MeditatingActivity stays active behind the bottom sheet
         Log.d(TAG, "Meditation session ended. Duration: ${finalDurationMinutes} minutes. Naturally completed: $isFinishedNaturally")
     }
 
-    // Function to show the confirmation bottom sheet
     private fun showLeaveConfirmationBottomSheet() {
         val leaveBottomSheet = MeditationLeaveConfirmBottomSheet()
         leaveBottomSheet.show(supportFragmentManager, "MeditationLeaveConfirmBottomSheet")
@@ -214,7 +223,6 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
 
     override fun onDestroy() {
         super.onDestroy()
-        // Ensure media player is fully released on activity destruction
         mediaPlayer?.release()
         mediaPlayer = null
         handler.removeCallbacks(updateProgressRunnable)
@@ -223,24 +231,18 @@ class MeditatingActivity : AppCompatActivity(), MeditationLeaveConfirmBottomShee
 
     @SuppressLint("MissingSuperCall")
     override fun onBackPressed() {
-        // When back button is pressed, show the leave confirmation
         showLeaveConfirmationBottomSheet()
-        // Do NOT call super.onBackPressed() here, as we are handling the back press ourselves.
     }
 
-    // --- Implementation of LeaveConfirmationListener ---
     override fun onConfirmLeave() {
-        // User confirmed leaving, now proceed to the completion screen (not naturally finished)
         completeMeditationSession(isFinishedNaturally = false)
     }
 
     override fun onCancelLeave() {
-        // User cancelled leaving, do nothing (bottom sheet is already dismissed)
         Toast.makeText(this, "Resuming meditation...", Toast.LENGTH_SHORT).show()
         Log.d(TAG, "Meditation resumed after cancellation.")
-        // You might want to ensure playback resumes if it was paused before showing the dialog
-        if (!isPlaying) {
-            togglePlayPause() // Resume playback if it was paused
+        if (isPlaying) { // Only resume if it was playing before showing the dialog
+            mediaPlayer?.start()
         }
     }
 }
