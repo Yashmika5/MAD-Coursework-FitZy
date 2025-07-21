@@ -32,65 +32,40 @@
         app:layout_constraintStart_toEndOf="@+id/backArrow"
         app:layout_constraintTop_toTopOf="@+id/backArrow" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/progress_area"
+    <com.example.madcourseworkwellnest.ui.trackers.waterTracker.CircularProgressBar
+        android:id="@+id/circularProgressBar"
         android:layout_width="250dp"
         android:layout_height="250dp"
         android:layout_marginTop="48dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/waterTrackerTitle">
+        app:layout_constraintTop_toBottomOf="@+id/waterTrackerTitle" />
 
-        <View
-            android:id="@+id/outer_circle_bg"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="@drawable/circle_light_blue_bg"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+    <TextView
+        android:id="@+id/currentWaterAmount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="L"
+        android:textColor="#000000"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintBottom_toTopOf="@+id/targetWaterAmount"
+        app:layout_constraintStart_toStartOf="@+id/circularProgressBar"
+        app:layout_constraintEnd_toEndOf="@+id/circularProgressBar"
+        app:layout_constraintTop_toTopOf="@+id/circularProgressBar"
+        app:layout_constraintVertical_bias="0.5" /> <TextView
+    android:id="@+id/targetWaterAmount"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="of ?L"
+    android:textColor="#757575"
+    android:textSize="18sp"
+    app:layout_constraintTop_toBottomOf="@+id/currentWaterAmount"
+    app:layout_constraintStart_toStartOf="@+id/currentWaterAmount"
+    app:layout_constraintEnd_toEndOf="@+id/currentWaterAmount"
+    app:layout_constraintBottom_toBottomOf="@+id/circularProgressBar" />
 
-        <View
-            android:id="@+id/inner_circle_bg"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="@drawable/circle_white_bg"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintTop_toTopOf="@id/outer_circle_bg"
-            app:layout_constraintBottom_toBottomOf="@id/outer_circle_bg"
-            app:layout_constraintStart_toStartOf="@id/outer_circle_bg"
-            app:layout_constraintEnd_toEndOf="@id/outer_circle_bg"
-            app:layout_constraintWidth_percent="0.75" />
-
-        <TextView
-            android:id="@+id/currentWaterAmount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="L"
-            android:textColor="#000000"
-            android:textSize="36sp"
-            android:textStyle="bold"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:layout_constraintBottom_toTopOf="@+id/targetWaterAmount"
-            app:layout_constraintStart_toStartOf="@+id/inner_circle_bg"
-            app:layout_constraintEnd_toEndOf="@+id/inner_circle_bg"
-            app:layout_constraintTop_toTopOf="@+id/inner_circle_bg" />
-
-        <TextView
-            android:id="@+id/targetWaterAmount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="of ?L"
-            android:textColor="#757575"
-            android:textSize="18sp"
-            app:layout_constraintTop_toBottomOf="@+id/currentWaterAmount"
-            app:layout_constraintStart_toStartOf="@+id/currentWaterAmount"
-            app:layout_constraintEnd_toEndOf="@+id/currentWaterAmount"
-            app:layout_constraintBottom_toBottomOf="@+id/inner_circle_bg" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
         android:id="@+id/percentageComplete"
@@ -102,20 +77,18 @@
         android:textSize="18sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/progress_area" />
-
-    <TextView
-        android:id="@+id/quickAddTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="48dp"
-        android:text="Quick Add"
-        android:textColor="#000000"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/percentageComplete" />
+        app:layout_constraintTop_toBottomOf="@+id/circularProgressBar" /> <TextView
+    android:id="@+id/quickAddTitle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="48dp"
+    android:text="Quick Add"
+    android:textColor="#000000"
+    android:textSize="18sp"
+    android:textStyle="bold"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@+id/percentageComplete" />
 
     <LinearLayout
         android:id="@+id/quickAddButtons"
@@ -180,20 +153,22 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/quickAddButtons"
         android:contentDescription="Decrease quantity"
-        android:scaleType="fitCenter"/> <TextView
-    android:id="@+id/currentQuantity"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="16dp"
-    android:layout_marginEnd="16dp"
-    android:text="250ml"
-    android:textColor="#000000"
-    android:textSize="32sp"
-    android:textStyle="bold"
-    app:layout_constraintBottom_toBottomOf="@+id/minusButton"
-    app:layout_constraintEnd_toStartOf="@+id/plusButton"
-    app:layout_constraintStart_toEndOf="@+id/minusButton"
-    app:layout_constraintTop_toTopOf="@+id/minusButton" />
+        android:scaleType="fitCenter"/>
+
+    <TextView
+        android:id="@+id/currentQuantity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="250ml"
+        android:textColor="#000000"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/minusButton"
+        app:layout_constraintEnd_toStartOf="@+id/plusButton"
+        app:layout_constraintStart_toEndOf="@+id/minusButton"
+        app:layout_constraintTop_toTopOf="@+id/minusButton" />
 
     <ImageButton
         android:id="@+id/plusButton"
@@ -206,18 +181,19 @@
         app:layout_constraintTop_toTopOf="@+id/currentQuantity"
         android:contentDescription="Increase quantity"
         android:scaleType="fitCenter"/>
+
     <Button
-    android:id="@+id/resetDayButton"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="24dp"
-    android:text="Reset Day"
-    android:textColor="#757575"
-    android:drawableStart="@drawable/ic_refresh"
-    android:drawablePadding="8dp"
-    android:background="@drawable/bg_rounded_button_outline"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@+id/currentQuantity" />
+        android:id="@+id/resetDayButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Reset Day"
+        android:textColor="#757575"
+        android:drawableStart="@drawable/ic_refresh"
+        android:drawablePadding="8dp"
+        android:background="@drawable/bg_rounded_button_outline"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/currentQuantity" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
