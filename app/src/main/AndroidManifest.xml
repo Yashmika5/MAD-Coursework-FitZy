@@ -87,6 +87,9 @@
             android:name=".ui.moodJournal.NewJournalActivity"
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
+        <activity android:name=".meditation.MeditationAreaActivity" />
+        <activity android:name=".meditation.MeditatingActivity" />
+        <activity android:name=".meditation.MeditatingCompleteActivity" />
 
         <activity
             android:name=".ui.moodJournal.MoodJournalHistoryActivity"

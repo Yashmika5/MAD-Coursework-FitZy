@@ -5,6 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:id="@+id/mediarea"
     android:background="@color/app_background_light_gray" tools:context=".MainActivity">
 
@@ -212,7 +213,7 @@
             android:id="@+id/meditationAnimation"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            app:lottie_fileName="meditation_anim.json" app:lottie_autoPlay="true"
+            app:lottie_fileName="meditating_area_anim.json" app:lottie_autoPlay="true"
             app:lottie_loop="true"
             android:scaleType="fitCenter"
             app:layout_constraintWidth_percent="0.7"
