@@ -8,7 +8,9 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.ui.trackers.SleepTracker.SleepTrackerActivity
 import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity
+import com.example.madcourseworkwellnest.ui.trackers.waterTracker.WaterTrackerActivity
 import com.google.android.material.card.MaterialCardView
 
 class TrackersHomeFragment : Fragment() {
@@ -35,17 +37,15 @@ class TrackersHomeFragment : Fragment() {
         }
 
         waterTrackerCard.setOnClickListener {
-            // Uncomment and set up if WaterTrackerActivity exists
-            // val intent = Intent(activity, WaterTrackerActivity::class.java)
-            // startActivity(intent)
-            // activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+            val intent = Intent(activity, WaterTrackerActivity::class.java)
+            startActivity(intent)
+            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
 
         sleepTrackerCard.setOnClickListener {
-            // Uncomment and set up if SleepTrackerActivity exists
-            // val intent = Intent(activity, SleepTrackerActivity::class.java)
-            // startActivity(intent)
-            // activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+            val intent = Intent(activity, SleepTrackerActivity::class.java)
+            startActivity(intent)
+            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         // --- End Tracker Card Click Listeners ---
 
