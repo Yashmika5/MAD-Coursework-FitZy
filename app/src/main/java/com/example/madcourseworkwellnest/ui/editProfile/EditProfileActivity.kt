@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.bumptech.glide.Glide
+import com.example.madcourseworkwellnest.auth.LoginActivity
 import com.example.madcourseworkwellnest.data.models.User
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.firebase.auth.FirebaseAuth
@@ -47,6 +48,7 @@ class EditProfileActivity : AppCompatActivity() {
     private lateinit var phoneNumberEditText: EditText
     private lateinit var heightEditText: EditText
     private lateinit var weightEditText: EditText
+    private lateinit var logoutButton: TextView // Declare the logout button
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
@@ -158,6 +160,7 @@ class EditProfileActivity : AppCompatActivity() {
         phoneNumberEditText = findViewById(R.id.phoneNumberEditText)
         heightEditText = findViewById(R.id.heightEditText)
         weightEditText = findViewById(R.id.weightEditText)
+        logoutButton = findViewById(R.id.logoutButton) // Initialize the logout button
 
         // Set up listeners
         backButton.setOnClickListener {
@@ -181,6 +184,11 @@ class EditProfileActivity : AppCompatActivity() {
         // Handle profile picture edit click - now asks for source
         editProfileImage.setOnClickListener {
             checkPermissionsAndShowSourceDialog()
+        }
+
+        // Set up logout button listener
+        logoutButton.setOnClickListener {
+            showLogoutConfirmationDialog()
         }
 
         // Load user data
@@ -296,12 +304,6 @@ class EditProfileActivity : AppCompatActivity() {
                 permissionsToRequest.add(Manifest.permission.READ_MEDIA_IMAGES)
                 Log.d(TAG, "Adding READ_MEDIA_IMAGES to permissions to request (API 33+)")
             }
-            // If you intend to allow videos too, add READ_MEDIA_VIDEO
-            // val readMediaVideoPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
-            // if (!readMediaVideoPermission) {
-            //     permissionsToRequest.add(Manifest.permission.READ_MEDIA_VIDEO)
-            //     Log.d(TAG, "Adding READ_MEDIA_VIDEO to permissions to request (API 33+)")
-            // }
         } else { // Android 12 (API 31) and below
             val readExternalStoragePermission = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
             if (!readExternalStoragePermission) {
@@ -311,12 +313,6 @@ class EditProfileActivity : AppCompatActivity() {
         }
 
         // 3. WRITE_EXTERNAL_STORAGE (legacy, typically not needed for app-specific dirs or MediaStore on modern Android)
-        // Your createImageFile() uses getExternalFilesDir() so this isn't strictly necessary.
-        // It's included here for completeness if you *were* writing to public directories on older APIs.
-        // If your targetSdkVersion is high (33+), and you only declare WRITE_EXTERNAL_STORAGE with maxSdkVersion="28",
-        // then ContextCompat.checkSelfPermission for WRITE_EXTERNAL_STORAGE will correctly return false on newer APIs,
-        // but the system won't prompt for it if the maxSdkVersion is respected.
-        // We'll just check if it's needed for the dialog to proceed.
         val writeStoragePermissionNeededForOldApi = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
 
@@ -530,5 +526,31 @@ class EditProfileActivity : AppCompatActivity() {
                 Toast.makeText(this, "Error updating profile: ${e.message}", Toast.LENGTH_SHORT).show()
                 Log.e(TAG, "Error updating document in Firestore", e)
             }
+    }
+
+    // --- Logout Functionality ---
+
+    private fun showLogoutConfirmationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Logout")
+            .setMessage("Are you sure you want to log out?")
+            .setPositiveButton("Yes") { dialog, which ->
+                performLogout()
+            }
+            .setNegativeButton("No") { dialog, which ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun performLogout() {
+        auth.signOut()
+        Toast.makeText(this, "Logged out successfully.", Toast.LENGTH_SHORT).show()
+        // Navigate to the login/onboarding screen after logout
+        // Make sure to clear the back stack so the user cannot navigate back to profile
+        val intent = Intent(this, LoginActivity::class.java) // Replace LoginActivity with your actual login screen activity
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish() // Finish the current activity
     }
 }
