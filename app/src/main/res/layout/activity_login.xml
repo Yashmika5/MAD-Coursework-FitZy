@@ -73,7 +73,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="24dp"
         android:background="@drawable/rounded_edittext_background"
-        android:hint="visal@gmail.com"
+        android:hint="example@gmail.com"
         android:inputType="textEmailAddress"
         android:padding="12dp"
         android:textSize="16sp"
