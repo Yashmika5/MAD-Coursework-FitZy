@@ -103,6 +103,21 @@
             android:exported="false"
             android:theme="@style/Theme.MADCourseworkWELLNEST" />
 
+        <activity
+            android:name=".ui.trackers.waterTracker.WaterTrackerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.SleepTracker.SleepTrackerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.sleeptracker.LogSleepActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
     </application>
 
 </manifest>
