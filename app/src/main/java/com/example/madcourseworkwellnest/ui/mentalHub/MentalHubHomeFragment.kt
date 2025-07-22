@@ -9,8 +9,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.madcourseworkwellnest.R
+import com.example.madcourseworkwellnest.meditation.MeditationAreaActivity
 import com.example.madcourseworkwellnest.ui.moodJournal.MoodJournalHistoryActivity
-import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity for Mood Journal
+import com.example.madcourseworkwellnest.ui.trackers.stepTracker.StepTrackerActivity
 import com.google.android.material.card.MaterialCardView
 
 class MentalHubHomeFragment : Fragment() {
@@ -28,6 +29,7 @@ class MentalHubHomeFragment : Fragment() {
         // --- Tracker Card Click Listeners ---
         val moodJournalCard: MaterialCardView = view.findViewById(R.id.moodJournalCard)
         val medidateAreaCard: MaterialCardView = view.findViewById(R.id.MeditationAreaCard)
+        val stepTrackerCard: MaterialCardView = view.findViewById(R.id.stepTrackerCard) // Assuming you have a card for step tracker in your layout
 
         moodJournalCard.setOnClickListener {
             val intent = Intent(activity, MoodJournalHistoryActivity::class.java)
@@ -36,7 +38,15 @@ class MentalHubHomeFragment : Fragment() {
         }
 
         medidateAreaCard.setOnClickListener {
-            Toast.makeText(activity, "Meditation Area Card Clicked", Toast.LENGTH_SHORT).show()
+            val intent = Intent(activity, MeditationAreaActivity::class.java)
+            startActivity(intent)
+            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        }
+
+        stepTrackerCard.setOnClickListener {
+            val intent = Intent(activity, StepTrackerActivity::class.java)
+            startActivity(intent)
+            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
         // --- End Tracker Card Click Listeners ---
 
