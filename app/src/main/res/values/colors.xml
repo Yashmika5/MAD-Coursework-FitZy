@@ -71,6 +71,7 @@
     <color name="text_color_secondary">#857575</color>
 
     <color name="star_filled_color">#FFC107</color> <color name="star_unfilled_color">#E0E0E0</color>
+    <color name="unread_notification_background">#E0F2F7</color>
 
 
 </resources>

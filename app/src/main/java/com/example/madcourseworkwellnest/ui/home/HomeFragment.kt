@@ -33,6 +33,7 @@ import com.example.madcourseworkwellnest.data.models.JournalEntry
 import com.google.firebase.Timestamp
 import com.example.madcourseworkwellnest.ui.home.MoodHistoryViewModel // Import your MoodHistoryViewModel
 import com.example.madcourseworkwellnest.ui.moodJournal.MoodJournalHistoryActivity
+import com.example.madcourseworkwellnest.ui.notifications.NotificationsActivity
 
 class HomeFragment : Fragment() {
 
@@ -42,6 +43,7 @@ class HomeFragment : Fragment() {
     private lateinit var ivProfilePic: ImageView
     private lateinit var ivCalendar: ImageView
     private lateinit var ivNotification: TextView
+    private lateinit var icNotification: ImageView
     private lateinit var tvMood: TextView
     private lateinit var moodIcon: ImageView
     private lateinit var tvViewAll: TextView
@@ -79,6 +81,7 @@ class HomeFragment : Fragment() {
         moodIcon = view.findViewById(R.id.mood_icon)
         tvViewAll = view.findViewById(R.id.tv_view_all)
         btnNewEntry = view.findViewById(R.id.btn_new_entry) // Make sure this is initialized
+        icNotification = view.findViewById(R.id.iv_notification)
 
         wellnessStepsCard = view.findViewById(R.id.wellness_steps)
         wellnessWaterCard = view.findViewById(R.id.wellness_water)
@@ -97,6 +100,11 @@ class HomeFragment : Fragment() {
             (activity as? HomeContainerActivity)?.let {
                 it.loadFragment(MyGoalsFragment())
             }
+        }
+
+        icNotification.setOnClickListener {
+            val intent = Intent(activity, NotificationsActivity::class.java)
+            startActivity(intent)
         }
 
         btnNewEntry.setOnClickListener {

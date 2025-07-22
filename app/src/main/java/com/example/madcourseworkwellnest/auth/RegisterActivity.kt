@@ -285,7 +285,7 @@ class RegisterActivity : AppCompatActivity() {
             Goal("water", "Water Intake", R.drawable.water_ic, R.color.primary_blue, 0, 2000, "ml", true),
             Goal("sleep", "Sleep Hours", R.drawable.sleep_ic, R.color.primary_purple, 0, 8, "hrs", true),
             Goal("workout", "Workout Sessions", R.drawable.workout_ic, R.color.primary_red, 0, 5, "sessions", true),
-            Goal("meditation", "Meditation Minutes", R.drawable.meditation_ic, R.color.primary_orange, 0, 15, "mins", true)
+            Goal("meditation", "Meditation Sessions", R.drawable.meditation_ic, R.color.primary_orange, 0, 15, "sessions", true)
         )
 
         val goalsCollection = db.collection("users").document(userId).collection("goals")

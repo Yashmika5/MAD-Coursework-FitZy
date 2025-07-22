@@ -107,6 +107,8 @@ class StepTrackerActivity : AppCompatActivity() {
             stepsCountTextView.text = NumberFormat.getNumberInstance(Locale.US).format(currentSteps)
             stepsGoalTextView.text = getString(R.string.steps_goal_text, NumberFormat.getNumberInstance(Locale.US).format(totalTarget))
             updateGoalProgress(currentSteps, totalTarget)
+
+
         }
 
         viewModel.isTracking.observe(this) { isTracking ->

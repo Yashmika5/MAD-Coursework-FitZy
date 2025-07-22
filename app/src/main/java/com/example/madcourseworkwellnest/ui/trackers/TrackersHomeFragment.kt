@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.ui.trackers.SleepTracker.SleepTrackerActivity
-import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity
+import com.example.madcourseworkwellnest.ui.trackers.stepTracker.StepTrackerActivity
 import com.example.madcourseworkwellnest.ui.trackers.waterTracker.WaterTrackerActivity
 import com.google.android.material.card.MaterialCardView
 

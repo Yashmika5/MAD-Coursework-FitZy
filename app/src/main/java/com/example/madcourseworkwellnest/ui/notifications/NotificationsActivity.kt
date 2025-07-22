@@ -1,28 +1,36 @@
 package com.example.madcourseworkwellnest.ui.notifications
 
 import android.os.Bundle
+import android.util.Log // Import for Log.d
+import android.view.View
+import android.widget.ImageView // Import for ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.madcourseworkwellnest.ui.notifications.NotificationAdapter
 import com.example.madcourseworkwellnest.data.NotificationType
 import com.example.madcourseworkwellnest.R
 
-class NotificationsActivity : AppCompatActivity() { // FIX 1: Extend AppCompatActivity
-    override fun onCreate(savedInstanceState: Bundle?) { // FIX 2: Add 'override' keyword
+class NotificationsActivity : AppCompatActivity() {
+
+    // Define a TAG for logging, conventionally the class name
+    private val TAG = "NotificationsActivity"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_notifications) // FIX 3: Ensure R is accessible (usually automatic)
+        setContentView(R.layout.activity_notifications)
 
-        // Find the RecyclerView
         val recyclerView: RecyclerView = findViewById(R.id.recyclerViewNotifications)
+        val noNotificationsMessage: TextView = findViewById(R.id.noNotificationsMessage)
+        val backButton: ImageView = findViewById(R.id.backButton) // Find the back button
 
-        // Set up the LinearLayoutManager
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        // Prepare sample data
+        // Prepare sample data (currently an empty list)
         val notifications = mutableListOf<NotificationType>()
 
-        // Today's notifications
+        // To test with data, uncomment the following lines:
+        /*
         notifications.add(NotificationType.Header("Today"))
         notifications.add(
             NotificationType.Follow(
@@ -31,16 +39,7 @@ class NotificationsActivity : AppCompatActivity() { // FIX 1: Extend AppCompatAc
                 R.drawable.profile_janiru // Make sure these drawables exist in res/drawable
             )
         )
-
-        // Yesterday's notifications
         notifications.add(NotificationType.Header("Yesterday"))
-        notifications.add(
-            NotificationType.Follow(
-                "Visal Lochana",
-                "03:45 PM",
-                R.drawable.profile_visal // Make sure these drawables exist in res/drawable
-            )
-        )
         notifications.add(
             NotificationType.Like(
                 "Ashfaq Ahamed",
@@ -48,9 +47,23 @@ class NotificationsActivity : AppCompatActivity() { // FIX 1: Extend AppCompatAc
                 R.drawable.profile_ashfaq // Make sure these drawables exist in res/drawable
             )
         )
+        */
 
-        // Create and set the adapter
-        val adapter = NotificationAdapter(notifications)
-        recyclerView.adapter = adapter
+        if (notifications.isEmpty()) {
+            recyclerView.visibility = View.GONE
+            noNotificationsMessage.visibility = View.VISIBLE
+        } else {
+            recyclerView.visibility = View.VISIBLE
+            noNotificationsMessage.visibility = View.GONE
+            val adapter = NotificationAdapter(notifications)
+            recyclerView.adapter = adapter
+        }
+
+        // Add the back button click listener
+        backButton.setOnClickListener {
+            //Log.d(TAG, "Back arrow clicked.")
+            // Use onBackPressedDispatcher.onBackPressed() for modern back navigation
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 }

@@ -29,7 +29,6 @@ class MentalHubHomeFragment : Fragment() {
         // --- Tracker Card Click Listeners ---
         val moodJournalCard: MaterialCardView = view.findViewById(R.id.moodJournalCard)
         val medidateAreaCard: MaterialCardView = view.findViewById(R.id.MeditationAreaCard)
-        val stepTrackerCard: MaterialCardView = view.findViewById(R.id.stepTrackerCard) // Assuming you have a card for step tracker in your layout
 
         moodJournalCard.setOnClickListener {
             val intent = Intent(activity, MoodJournalHistoryActivity::class.java)
@@ -43,11 +42,7 @@ class MentalHubHomeFragment : Fragment() {
             activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
 
-        stepTrackerCard.setOnClickListener {
-            val intent = Intent(activity, StepTrackerActivity::class.java)
-            startActivity(intent)
-            activity?.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-        }
+
         // --- End Tracker Card Click Listeners ---
 
         return view
