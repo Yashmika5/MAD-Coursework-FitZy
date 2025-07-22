@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.madcourseworkwellnest.R
 import com.example.madcourseworkwellnest.ui.moodJournal.MoodJournalHistoryActivity
-import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity for Mood Journal
+import com.example.madcourseworkwellnest.ui.trackers.stepTracker.StepTrackerActivity         // Keep if StepTrackerActivity is a separate activity for Mood Journal
 import com.google.android.material.card.MaterialCardView
 
 class MentalHubHomeFragment : Fragment() {

@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.madcourseworkwellnest.R
-import com.example.madcourseworkwellnest.ui.trackers.steptracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity
+import com.example.madcourseworkwellnest.ui.trackers.stepTracker.StepTrackerActivity // Keep if StepTrackerActivity is a separate activity
 import com.google.android.material.card.MaterialCardView
 
 class TrackersHomeFragment : Fragment() {
