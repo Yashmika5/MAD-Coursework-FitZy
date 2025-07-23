@@ -2,25 +2,122 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
+        android:name=".auth.MyApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/ic_fitzy_big"
+        android:label="FitZy"
+        android:roundIcon="@drawable/ic_fitzy_big"
         android:supportsRtl="true"
         android:theme="@style/Theme.MADCourseworkWELLNEST"
         tools:targetApi="31">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.NoActionBar"> <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
         </activity>
+
+        <activity
+            android:name=".auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".auth.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".auth.HeightWeightActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".auth.PendingVerificationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".auth.VerifiedActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.notifications.NotificationsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".HomeContainerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.stepTracker.StepTrackerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.moodJournal.NewJournalActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+        <activity android:name=".meditation.MeditationAreaActivity" />
+        <activity android:name=".meditation.MeditatingActivity" />
+
+        <activity
+            android:name=".ui.moodJournal.MoodJournalHistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.waterTracker.WaterTrackerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.SleepTracker.SleepTrackerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
+        <activity
+            android:name=".ui.trackers.sleeptracker.LogSleepActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MADCourseworkWELLNEST" />
+
     </application>
 
 </manifest>

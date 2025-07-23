@@ -1,3 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MAD Coursework(WELLNEST)</string>
+    <!-- App Name and General Descriptions -->
+    <string name="app_name">MAD-Coursework-WELLNEST</string>
+    <string name="back_button_desc">Back button</string>
+    <string name="sessions_icon_desc">Sessions icon</string>
+    <string name="streaks_icon_desc">Streaks icon</string>
+    <string name="notification_icon_desc">Notification icon</string>
+    <string name="meditation_illustration_desc">Meditation illustration of a person meditating</string>
+    <string name="fab_desc">Floating action button for community</string>
+
+    <!-- Step Tracker Specific Strings -->
+
+    <string name="step_tracker_title">Step Tracker</string>
+    <string name="steps_goal_text">Goal: %1s steps</string>
+    <string name="daily_goal_percentage_text">%1$d%% of daily goal</string>
+    <string name="steps_to_go_text">%1$s steps to go</string>
+    <string name="pause_button_text">Pause</string>
+    <string name="reset_button_text">Reset</string>
+    <string name="calories_icon_description">Calories icon</string>
+    <string name="calories_label">Calories</string>
+    <string name="distance_icon_description">Distance icon</string>
+    <string name="km_label">km</string>
+    <string name="active_minutes_icon_description">Active minutes icon</string>
+    <string name="active_min_label">Active min</string>
+    <string name="calendar_icon_description">Calendar icon</string>
+    <string name="monthly_label">Monthly</string>
+    <string name="dropdown_arrow_description">Dropdown arrow</string>
+    <string name="date_start_label">09 Jan</string>
+    <string name="date_end_label">09 Feb</string>
+
+    <!-- Forgot Password Strings -->
+    <string name="forgot_password_title">Forgot Password?</string>
+    <string name="forgot_password_description">Enter your email address to get the password reset link.</string>
+    <string name="email_address_label">Email Address</string>
+    <string name="email_hint">visal@gmail.com</string>
+    <string name="password_reset_button_text">Password Reset</string>
+    <string name="create_account_link">Create an account</string>
+
+    <!-- Reset Password Strings -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_description">Enter your new password twice below to reset a new password</string>
+    <string name="enter_new_password_label">Enter new password</string>
+    <string name="new_password_hint">152@##Pass</string>
+    <string name="re_enter_new_password_label">Re-enter new password</string>
+    <string name="re_enter_password_hint">............</string>
+    <string name="reset_password_button_text_action">Reset Password</string>
+
+    <!-- Register Strings -->
+    <string name="create_account_title">Create an account</string>
+    <string name="name_label">Name</string>
+    <string name="name_hint">Visal Lochana</string>
+    <string name="phone_number_label">Phone number</string>
+    <string name="phone_number_hint">Phone number</string>
+    <string name="password_label">Password</string>
+    <string name="password_hint">............</string>
+    <string name="confirm_password_label">Confirm Password</string>
+    <string name="confirm_password_hint">............</string>
+    <string name="by_continuing_text">By continuing, you agree to our <font color="#4285F4">terms of service.</font></string>
+    <string name="sign_up_button_text">Sign up</string>
+    <string name="or_separator">or</string>
+    <string name="continue_with_google_button_text">Continue with Google</string>
+    <string name="already_have_account_link">Already have an account? <font color="#4285F4">Sign in here</font></string>
+    <string name="email_hint_register">visal@gmail.com</string>
+    <string name="sri_lanka_flag_description">Sri Lanka flag</string>
+
+    <!-- Verify Email Strings -->
+    <string name="otp_verification_title">OTP Verification</string>
+    <string name="otp_description">Enter the verification code we just sent on your Email Address.</string>
+    <string name="verify_button_text">Verify</string>
+    <string name="resend_otp_timer">Resend OTP in 23s</string>
+    <string name="resend_otp_action">Resend OTP</string>
+    <string name="verified_title">Verified!</string>
+    <string name="verified_description">Your account has been successfully verified!\nWe\'re thrilled to have you in the Wellnest community, you can now log in and enjoy the full experience</string>
+    <string name="next_add_stats_text">Next, Add your stats here</string>
+
+    <!-- Google Client ID -->
+    <string name="default_web_client_id">131688810017-akgcr1ej2j04c21ho91l56ukdigj3uan.apps.googleusercontent.com</string>
+
+    <!-- Gender Selection Strings -->
+    <string name="gender_label">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_other">Other</string>
+
+    <!-- Meditation Strings -->
+    <string name="app_name2">Meditating</string>
+    <string name="back_button_desc2">Back button</string>
+    <string name="volume_icon_desc">Volume control</string>
+    <string name="replay_10_desc">Replay 10 seconds</string>
+    <string name="play_pause_desc">Play/Pause button</string>
+    <string name="forward_10_desc">Forward 10 seconds</string>
+    <string name="leave_session_desc">Leave meditation session</string>
+    <string name="new_beginning">New beginning!</string>
+    <string name="great_job">Great job!</string>
+    <string name="start_again">Start Again</string>
+    <string name="rewind_10_desc">Rewind 10 seconds</string>
+    <string name="duration_end_time">10:00</string>
+    <string name="leave_button">Leave</string>
+    <string name="duration_start_time">7:35</string>
+    <string name="day_text">Day 1</string>
+    <string name="exit_session_title">Exit session?</string>
+    <string name="continue_meditating_text">Continue meditating to get your daily streaks</string>
+    <string name="flame_icon_desc">Flame icon representing streak</string>
+    <string name="quit_button">Quit</string>
+    <string name="cancel_button">Cancel</string>
+
+    <string name="back_button_description">Back to previous screen</string>
+
+
+    <string name="start_button_text">Start</string>
+
+    <string name="steps_unit">steps</string>
+
+
+
 </resources>

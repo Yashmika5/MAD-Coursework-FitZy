@@ -1,0 +1,67 @@
+<resources>
+    <!-- Base application theme -->
+    <style name="Theme.YourApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Customize your theme here -->
+        <item name="colorPrimary">@color/primary_blue</item>
+        <item name="colorPrimaryVariant">@color/primary_blue</item>
+        <item name="colorOnPrimary">@color/text_white</item>
+        <item name="colorSecondary">@color/primary_green</item>
+        <item name="colorSecondaryVariant">@color/primary_green</item>
+        <item name="colorOnSecondary">@color/text_white</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+    </style>
+
+    <!-- ShapeAppearance for perfectly circular FAB -->
+    <style name="ShapeAppearanceOverlay.App.FAB" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ShapeAppearance for circular ImageView (e.g., profile pic) -->
+    <style name="ShapeAppearanceOverlay.App.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="BottomNavActiveIndicator" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="android:color">#D0E0F0</item> <!-- Active indicator color -->
+        <item name="android:width">30dp</item> <!-- Increased size of the dot -->
+        <item name="android:height">30dp</item> <!-- Increased size of the dot -->
+        <item name="shapeAppearance">@style/ShapeAppearanceOverlay.App.BottomNavActiveIndicator</item> <!-- Circular shape for the dot -->
+    </style>
+
+    <!-- ShapeAppearance for Bottom Navigation Active Indicator -->
+    <style name="ShapeAppearanceOverlay.App.BottomNavActiveIndicator" parent="">
+        <item name="cornerFamily">rounded</item> <!-- Makes it circular -->
+        <item name="cornerSize">100%</item> <!-- Ensures full circular shape -->
+    </style>
+
+    <style name="ShapeAppearanceOverlay.App.CornerSize50Percent" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="WeekdayHeaderStyle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_color_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="AppBottomSheetDialogTheme" parent="Theme.Design.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetStyle</item>
+    </style>
+
+
+    <style name="BottomSheetDialogTheme" parent="Theme.Design.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetStyle</item>
+    </style>
+
+    <style name="BottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+</resources>
